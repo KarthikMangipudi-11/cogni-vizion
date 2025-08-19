@@ -2,41 +2,58 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* AI Medical Platform Design System - Neural Network Inspired */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Core AI Medical Theme */
+    --background: 224 30% 3%;
+    --foreground: 210 40% 98%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    /* Neural Network Blues */
+    --primary: 217 91% 60%;
+    --primary-foreground: 224 30% 3%;
+    --primary-glow: 217 91% 70%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    /* Medical Teal Accents */
+    --secondary: 178 100% 40%;
+    --secondary-foreground: 224 30% 3%;
+    --secondary-glow: 178 100% 50%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* Deep Purple for AI */
+    --accent: 270 80% 60%;
+    --accent-foreground: 224 30% 3%;
+    --accent-glow: 270 80% 70%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Glass Cards */
+    --card: 224 30% 5%;
+    --card-foreground: 210 40% 98%;
+    --card-border: 217 32% 15%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* Interactive Elements */
+    --muted: 224 20% 8%;
+    --muted-foreground: 210 20% 65%;
+    --border: 217 32% 12%;
+    --input: 224 20% 8%;
+    --ring: 217 91% 60%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
+    /* Status Colors */
+    --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
+    --success: 142 76% 36%;
+    --warning: 38 92% 50%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    /* AI Gradients */
+    --gradient-neural: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 50%, hsl(var(--accent)) 100%);
+    --gradient-medical: linear-gradient(180deg, hsl(var(--secondary)) 0%, hsl(var(--primary)) 100%);
+    --gradient-glass: linear-gradient(135deg, hsl(var(--card)) 0%, hsla(var(--primary), 0.1) 100%);
 
-    --radius: 0.5rem;
+    /* Animations */
+    --animation-float: float 6s ease-in-out infinite;
+    --animation-pulse: pulse-glow 2s ease-in-out infinite alternate;
+    --animation-neural: neural-pulse 3s ease-in-out infinite;
+
+    --radius: 1rem;
 
     --sidebar-background: 0 0% 98%;
 
@@ -94,6 +111,33 @@ All colors MUST be HSL.
   }
 }
 
+/* Neural Network Animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(5deg); }
+}
+
+@keyframes pulse-glow {
+  0% { box-shadow: 0 0 20px hsla(var(--primary), 0.3); }
+  100% { box-shadow: 0 0 40px hsla(var(--primary), 0.6), 0 0 60px hsla(var(--secondary), 0.3); }
+}
+
+@keyframes neural-pulse {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+@keyframes particle-flow {
+  0% { transform: translateX(-100px) translateY(0px); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translateX(100vw) translateY(-50px); opacity: 0; }
+}
+
+@keyframes brain-scan {
+  0% { clip-path: inset(100% 0 0 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -101,5 +145,56 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+    background: radial-gradient(ellipse at center, hsl(var(--background)) 0%, hsl(224 40% 2%) 100%);
+  }
+}
+
+@layer components {
+  /* Glass Card Effect */
+  .glass-card {
+    @apply backdrop-blur-md bg-card/10 border border-card-border rounded-2xl;
+    background: linear-gradient(135deg, hsla(var(--card), 0.1) 0%, hsla(var(--primary), 0.05) 100%);
+  }
+
+  /* Neural Button */
+  .neural-button {
+    @apply relative overflow-hidden rounded-xl font-semibold transition-all duration-300;
+    background: var(--gradient-neural);
+    box-shadow: 0 8px 25px hsla(var(--primary), 0.3);
+  }
+
+  .neural-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 35px hsla(var(--primary), 0.4);
+  }
+
+  /* Animated Background */
+  .neural-bg::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 20% 80%, hsla(var(--primary), 0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, hsla(var(--secondary), 0.15) 0%, transparent 50%),
+      radial-gradient(circle at 40% 40%, hsla(var(--accent), 0.1) 0%, transparent 50%);
+    animation: var(--animation-neural);
+  }
+
+  /* Loading Animation */
+  .brain-loader {
+    animation: brain-scan 2s ease-in-out infinite;
+  }
+
+  /* Particle Effects */
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: hsl(var(--primary));
+    border-radius: 50%;
+    animation: particle-flow 8s linear infinite;
   }
 }
