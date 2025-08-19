@@ -2,7 +2,6 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Brain, Upload, BarChart3, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ThemeToggle } from '@/components/theme-toggle';
 
 export const Header: React.FC = () => {
   const location = useLocation();
@@ -19,10 +18,10 @@ export const Header: React.FC = () => {
               <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl group-hover:animate-pulse-glow" />
             </div>
             <div>
-              <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                CogniVision
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                NeuroScan AI
               </h1>
-              <p className="text-xs text-muted-foreground">AI Alzheimer's Diagnosis</p>
+              <p className="text-sm text-muted-foreground font-medium">Advanced Alzheimer's Detection</p>
             </div>
           </Link>
 
@@ -73,8 +72,7 @@ export const Header: React.FC = () => {
           </nav>
 
           <div className="flex items-center space-x-2">
-            <ThemeToggle />
-            <Button variant="neural" size="sm">
+            <Button variant="neural" size="sm" className="font-semibold">
               Get Started
             </Button>
           </div>
