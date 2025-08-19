@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Brain, Upload, BarChart3, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export const Header: React.FC = () => {
   const location = useLocation();
@@ -72,6 +73,7 @@ export const Header: React.FC = () => {
           </nav>
 
           <div className="flex items-center space-x-2">
+            <ThemeToggle />
             <Button variant="neural" size="sm">
               Get Started
             </Button>
