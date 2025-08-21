@@ -1,13 +1,14 @@
-import React from 'react';
-import { Brain, AlertTriangle, CheckCircle, TrendingUp, Eye, Activity } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Brain, AlertTriangle, CheckCircle, TrendingUp, Eye, Activity, Image as ImageIcon } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { NeuralBackground } from '@/components/neural-background';
+import { useSearchParams } from 'react-router-dom';
 
 export const ResultsPage: React.FC = () => {
-  // Mock data - would come from your Python backend
-  const mockResults = {
+  // Backend-connected data with default fallback
+  const defaultResults = {
     overallRisk: "Mild Cognitive Impairment",
     confidence: 87.3,
     regions: [
@@ -27,6 +28,30 @@ export const ResultsPage: React.FC = () => {
       whiteMatterLesions: "Minimal"
     }
   };
+
+  const [searchParams] = useSearchParams();
+  const [results, setResults] = useState<any | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const API_BASE = `${window.location.protocol}//${window.location.hostname}:5000`;
+  const toAbsolute = (path?: string) => {
+    if (!path) return '';
+    return path.startsWith('http') ? path : `${API_BASE}${path}`;
+  };
+
+  React.useEffect(() => {
+    const id = searchParams.get('id');
+    if (!id) return;
+    setLoading(true);
+    fetch(`${API_BASE}/api/results/${id}`)
+      .then((r) => r.json())
+      .then((data) => setResults(data))
+      .catch(() => setError('Failed to load results'))
+      .finally(() => setLoading(false));
+  }, [searchParams]);
+
+  const mockResults = results || defaultResults;
 
   const getRiskColor = (risk: string) => {
     switch (risk.toLowerCase()) {
@@ -56,6 +81,43 @@ export const ResultsPage: React.FC = () => {
               AI-powered analysis of your MRI scan with detailed insights and confidence scores
             </p>
           </div>
+
+          {/* MRI Visualization */}
+          {results && results.original_image && (
+            <Card className="glass-card mb-8">
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <ImageIcon className="w-6 h-6 text-secondary" />
+                  <span>MRI Visualization</span>
+                </CardTitle>
+                <CardDescription>
+                  Original upload and AI-highlighted regions indicating potential Alzheimer's-affected areas
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <img
+                      src={toAbsolute(results.original_image)}
+                      alt="Original MRI brain scan - Alzheimer's analysis"
+                      loading="lazy"
+                      className="w-full h-auto rounded-lg border border-card-border"
+                    />
+                    <p className="text-sm text-muted-foreground mt-2 text-center">Original Upload</p>
+                  </div>
+                  <div>
+                    <img
+                      src={toAbsolute(results.highlighted_image)}
+                      alt="Highlighted MRI with Alzheimer's regions"
+                      loading="lazy"
+                      className="w-full h-auto rounded-lg border border-card-border"
+                    />
+                    <p className="text-sm text-muted-foreground mt-2 text-center">AI Highlighted Regions</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Overall Assessment */}
           <Card className="glass-card mb-8">

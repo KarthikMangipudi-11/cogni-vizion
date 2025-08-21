@@ -12,6 +12,9 @@ export const UploadPage: React.FC = () => {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [analysisComplete, setAnalysisComplete] = useState(false);
+  const [resultId, setResultId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const API_BASE = `${window.location.protocol}//${window.location.hostname}:5000`;
 
   const handleDrag = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -46,33 +49,60 @@ export const UploadPage: React.FC = () => {
     setFile(null);
     setAnalysisComplete(false);
     setProgress(0);
+    setResultId(null);
+    setError(null);
   };
 
-  const simulateAnalysis = async () => {
+  const handleAnalyze = async () => {
+    if (!file) return;
+
+    setError(null);
     setUploading(true);
     setProgress(0);
-    
-    // Simulate upload progress
-    for (let i = 0; i <= 30; i += 5) {
-      setProgress(i);
-      await new Promise(resolve => setTimeout(resolve, 200));
-    }
-    
-    // Simulate preprocessing
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setProgress(50);
-    
-    // Simulate model inference
-    for (let i = 50; i <= 90; i += 10) {
-      setProgress(i);
-      await new Promise(resolve => setTimeout(resolve, 800));
-    }
-    
-    // Complete analysis
-    setProgress(100);
-    await new Promise(resolve => setTimeout(resolve, 500));
-    setUploading(false);
-    setAnalysisComplete(true);
+    setAnalysisComplete(false);
+
+    await new Promise((r) => setTimeout(r, 100));
+
+    await new Promise<void>((resolve, reject) => {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${API_BASE}/api/upload`);
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          const percent = Math.round((e.loaded / e.total) * 40);
+          setProgress(percent);
+        }
+      };
+      xhr.onload = () => {
+        try {
+          const resp = JSON.parse(xhr.responseText);
+          if (xhr.status >= 200 && xhr.status < 300) {
+            setProgress(80);
+            setResultId(resp.file_id);
+            setAnalysisComplete(true);
+            setProgress(100);
+            resolve();
+          } else {
+            setError(resp.error || 'Upload failed');
+            setUploading(false);
+            reject(new Error(resp.error || 'Upload failed'));
+          }
+        } catch (err) {
+          setError('Invalid server response');
+          setUploading(false);
+          reject(err as any);
+        }
+      };
+      xhr.onerror = () => {
+        setError('Network error');
+        setUploading(false);
+        reject(new Error('Network error'));
+      };
+
+      xhr.send(formData);
+    }).catch(() => {});
   };
 
   return (
@@ -169,7 +199,7 @@ export const UploadPage: React.FC = () => {
                     <Button 
                       variant="neural" 
                       className="w-full"
-                      onClick={simulateAnalysis}
+                      onClick={handleAnalyze}
                     >
                       <Brain className="w-4 h-4 mr-2" />
                       Start AI Analysis
@@ -263,11 +293,11 @@ export const UploadPage: React.FC = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="text-center">
-                  <Button variant="neural" size="lg" asChild>
-                    <a href="/results">
-                      View Detailed Results
-                    </a>
-                  </Button>
+                    <Button variant="neural" size="lg" asChild disabled={!resultId}>
+                      <a href={resultId ? `/results?id=${resultId}` : '#'} aria-disabled={!resultId}>
+                        View Detailed Results
+                      </a>
+                    </Button>
                 </CardContent>
               </Card>
             </div>
