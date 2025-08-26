@@ -33,15 +33,6 @@ export const NeuralBackground: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const resizeCanvas = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      initializeNetwork();
-    };
-
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
     // Initialize neural network nodes
     const initializeNetwork = () => {
       nodesRef.current = [];
@@ -77,6 +68,15 @@ export const NeuralBackground: React.FC = () => {
         });
       });
     };
+
+    const resizeCanvas = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      initializeNetwork();
+    };
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
 
     // Initialize floating particles
     const initParticles = () => {
