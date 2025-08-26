@@ -16,7 +16,30 @@ export const UploadPage: React.FC = () => {
   const [analysisComplete, setAnalysisComplete] = useState(false);
   const [resultId, setResultId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const API_BASE = `${window.location.protocol}//${window.location.hostname}:5000`;
+  const [predictionResult, setPredictionResult] = useState<any>(null);
+  const [backendHealthy, setBackendHealthy] = useState<boolean | null>(null);
+  const API_BASE = process.env.NODE_ENV === 'development' 
+    ? 'http://localhost:5000' 
+    : `${window.location.protocol}//${window.location.hostname}:5000`;
+
+  // Check backend health on component mount
+  React.useEffect(() => {
+    const checkBackendHealth = async () => {
+      try {
+        const response = await fetch(`${API_BASE}/api/health`, {
+          method: 'GET',
+          timeout: 5000,
+        } as any);
+        const data = await response.json();
+        setBackendHealthy(response.ok && data.status === 'healthy');
+      } catch (err) {
+        setBackendHealthy(false);
+        console.error('Backend health check failed:', err);
+      }
+    };
+    
+    checkBackendHealth();
+  }, [API_BASE]);
 
   const handleDrag = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -66,6 +89,7 @@ export const UploadPage: React.FC = () => {
     setAnalysisComplete(false);
     setProgress(0);
     setResultId(null);
+    setPredictionResult(null);
     setError(null);
   };
 
@@ -76,49 +100,92 @@ export const UploadPage: React.FC = () => {
     setUploading(true);
     setProgress(0);
     setAnalysisComplete(false);
+    setPredictionResult(null);
 
-    await new Promise((r) => setTimeout(r, 100));
+    // Add timeout for 10 seconds
+    const timeoutId = setTimeout(() => {
+      setError('Analysis timeout - please try again with a smaller image');
+      setUploading(false);
+    }, 10000);
 
-    await new Promise<void>((resolve, reject) => {
-      const formData = new FormData();
-      formData.append('file', file);
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const formData = new FormData();
+        formData.append('file', file);
 
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', `${API_BASE}/api/upload`);
-      xhr.upload.onprogress = (e) => {
-        if (e.lengthComputable) {
-          const percent = Math.round((e.loaded / e.total) * 40);
-          setProgress(percent);
-        }
-      };
-      xhr.onload = () => {
-        try {
-          const resp = JSON.parse(xhr.responseText);
-          if (xhr.status >= 200 && xhr.status < 300) {
-            setProgress(80);
-            setResultId(resp.file_id);
-            setAnalysisComplete(true);
-            setProgress(100);
-            resolve();
-          } else {
-            setError(resp.error || 'Upload failed');
-            setUploading(false);
-            reject(new Error(resp.error || 'Upload failed'));
+        const xhr = new XMLHttpRequest();
+        xhr.timeout = 10000; // 10 second timeout
+        
+        xhr.open('POST', `${API_BASE}/api/upload`);
+        
+        // Progress tracking for upload
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) {
+            const uploadPercent = Math.round((e.loaded / e.total) * 30);
+            setProgress(uploadPercent);
           }
-        } catch (err) {
-          setError('Invalid server response');
-          setUploading(false);
-          reject(err as any);
-        }
-      };
-      xhr.onerror = () => {
-        setError('Network error');
-        setUploading(false);
-        reject(new Error('Network error'));
-      };
+        };
 
-      xhr.send(formData);
-    }).catch(() => {});
+        // Simulate processing progress
+        let processingInterval: NodeJS.Timeout;
+        
+        xhr.onloadstart = () => {
+          processingInterval = setInterval(() => {
+            setProgress(prev => {
+              if (prev < 85) return prev + 2;
+              return prev;
+            });
+          }, 200);
+        };
+
+        xhr.onload = () => {
+          clearInterval(processingInterval);
+          clearTimeout(timeoutId);
+          
+          try {
+            const response = JSON.parse(xhr.responseText);
+            
+            if (xhr.status >= 200 && xhr.status < 300) {
+              // Store full prediction results
+              setPredictionResult(response);
+              setResultId(response.file_id);
+              setProgress(100);
+              setAnalysisComplete(true);
+              setUploading(false);
+              resolve();
+            } else {
+              setError(response.error || 'Analysis failed - please check your backend server');
+              setUploading(false);
+              reject(new Error(response.error || 'Analysis failed'));
+            }
+          } catch (err) {
+            setError('Invalid response from server - please check backend connection');
+            setUploading(false);
+            reject(err);
+          }
+        };
+
+        xhr.onerror = () => {
+          clearInterval(processingInterval);
+          clearTimeout(timeoutId);
+          setError('Connection failed - please ensure backend server is running on port 5000');
+          setUploading(false);
+          reject(new Error('Network error'));
+        };
+
+        xhr.ontimeout = () => {
+          clearInterval(processingInterval);
+          setError('Request timeout - analysis took too long');
+          setUploading(false);
+          reject(new Error('Timeout'));
+        };
+
+        xhr.send(formData);
+      });
+    } catch (err) {
+      clearTimeout(timeoutId);
+      console.error('Analysis error:', err);
+    }
   };
 
   return (
@@ -138,6 +205,24 @@ export const UploadPage: React.FC = () => {
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
               Upload your brain MRI scan for AI-powered Alzheimer's disease analysis with our hybrid deep learning model
             </p>
+            
+            {/* Backend Status Indicator */}
+            {backendHealthy !== null && (
+              <div className="mt-6 flex justify-center">
+                <div className={`inline-flex items-center space-x-2 px-4 py-2 rounded-full text-sm font-medium ${
+                  backendHealthy 
+                    ? 'bg-green-500/10 text-green-400 border border-green-500/20' 
+                    : 'bg-red-500/10 text-red-400 border border-red-500/20'
+                }`}>
+                  <div className={`w-2 h-2 rounded-full ${
+                    backendHealthy ? 'bg-green-400 animate-pulse' : 'bg-red-400'
+                  }`} />
+                  <span>
+                    {backendHealthy ? 'AI Backend Online' : 'AI Backend Offline - Please start the backend server'}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="grid lg:grid-cols-2 gap-8">
@@ -313,8 +398,58 @@ export const UploadPage: React.FC = () => {
             )}
           </div>
 
-          {analysisComplete && (
-            <div className="mt-8">
+          {analysisComplete && predictionResult && (
+            <div className="mt-8 space-y-6">
+              {/* Quick Results Preview */}
+              <Card className="glass-card">
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2 text-xl">
+                    <Brain className="w-6 h-6 text-primary animate-pulse" />
+                    <span>Quick Results Preview</span>
+                  </CardTitle>
+                  <CardDescription>
+                    AI analysis completed in under 10 seconds • Full results available below
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="space-y-3">
+                      <h4 className="font-semibold text-secondary">Prediction:</h4>
+                      <div className="p-4 bg-primary/10 rounded-lg border border-primary/20">
+                        <p className="text-2xl font-bold text-primary">
+                          {predictionResult.prediction || 'Processing...'}
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <h4 className="font-semibold text-secondary">Confidence Scores:</h4>
+                      <div className="space-y-2">
+                        {predictionResult.confidence_scores && Object.entries(predictionResult.confidence_scores).map(([stage, confidence]: [string, any]) => (
+                          <div key={stage} className="flex justify-between items-center">
+                            <span className="text-sm">{stage}:</span>
+                            <span className="font-semibold text-primary">
+                              {(confidence * 100).toFixed(1)}%
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {predictionResult.severity_score && (
+                    <div className="pt-4 border-t border-card-border">
+                      <div className="flex justify-between items-center">
+                        <span className="font-semibold">Severity Score:</span>
+                        <span className="text-lg font-bold text-accent">
+                          {predictionResult.severity_score}/10
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
               <Card className="glass-card overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-secondary/5 to-accent/10 animate-pulse" />
                 <CardHeader className="relative text-center">
@@ -326,7 +461,7 @@ export const UploadPage: React.FC = () => {
                   <Button variant="neural" className="px-12 py-4 text-xl font-bold" asChild disabled={!resultId}>
                     <a href={resultId ? `/results?id=${resultId}` : '#'}>
                       <Eye className="w-6 h-6 mr-3" />
-                      View Neural Analysis
+                      View Full Neural Analysis
                     </a>
                   </Button>
                 </CardContent>
