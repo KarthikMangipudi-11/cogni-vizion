@@ -69,15 +69,17 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
           }}
         />
         
-        {/* Heatmap Overlay */}
+        {/* Heatmap Overlay - Red Highlighting for Affected Areas */}
         {showHeatmapOverlay && heatmapSrc && (
           <img
             src={heatmapSrc}
-            alt="AI Detection Overlay"
-            className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 mix-blend-overlay"
+            alt="AI Detection Overlay - Affected Areas in Red"
+            className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500"
             style={{
               opacity: onHoverReveal ? (isHovered ? 0.8 : 0.3) : (showOverlay ? 0.7 : 0),
-              transform: `rotate(${rotation}deg) scale(${zoom})`
+              transform: `rotate(${rotation}deg) scale(${zoom})`,
+              filter: 'hue-rotate(0deg) saturate(1.5) brightness(1.2)',
+              mixBlendMode: 'screen'
             }}
           />
         )}
@@ -149,11 +151,13 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
               {showHeatmapOverlay && heatmapSrc && showOverlay && (
                 <img
                   src={heatmapSrc}
-                  alt="AI Detection Overlay"
-                  className="absolute inset-0 w-full h-full object-contain mix-blend-overlay opacity-70"
+                  alt="AI Detection Overlay - Affected Areas in Red"
+                  className="absolute inset-0 w-full h-full object-contain opacity-70"
                   style={{
                     transform: `rotate(${rotation}deg) scale(${zoom})`,
-                    transition: 'transform 0.3s ease'
+                    transition: 'transform 0.3s ease',
+                    filter: 'hue-rotate(0deg) saturate(1.5) brightness(1.2)',
+                    mixBlendMode: 'screen'
                   }}
                 />
               )}
