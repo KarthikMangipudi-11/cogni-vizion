@@ -5,6 +5,8 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { NeuralBackground } from '@/components/neural-background';
 import { ImageViewer } from '@/components/image-viewer';
+import { AdvancedMRIViewer } from '@/components/advanced-mri-viewer';
+import { ValidationReport } from '@/components/validation-report';
 import { useSearchParams } from 'react-router-dom';
 
 export const ResultsPage: React.FC = () => {
@@ -177,75 +179,48 @@ export const ResultsPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* MRI Visualization */}
+              {/* Advanced MRI Visualization */}
               {results && results.original_image && (
                 <Card className="glass-card mb-8 overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-secondary/5 to-accent/5 animate-pulse opacity-50" />
                   <CardHeader className="relative">
                     <CardTitle className="flex items-center space-x-3 text-2xl">
-                      <ImageIcon className="w-8 h-8 text-secondary animate-pulse" />
+                      <Brain className="w-8 h-8 text-secondary animate-neural-pulse" />
                       <span className="bg-gradient-to-r from-secondary to-primary bg-clip-text text-transparent">
-                        Interactive MRI Analysis
+                        Advanced Neural Analysis Viewer
                       </span>
                     </CardTitle>
                     <CardDescription className="text-lg">
-                      Neural network detection with heatmap overlays revealing Alzheimer's biomarkers
+                      Professional-grade MRI analysis with interactive Grad-CAM++ heatmaps and saliency mapping
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="relative">
-                    <div className="grid md:grid-cols-2 gap-8">
-                      <div className="space-y-4">
-                        <ImageViewer
-                          src={toAbsolute(results.original_image)}
-                          alt="Original MRI brain scan - Alzheimer's analysis"
-                          className="rounded-xl shadow-2xl"
-                        />
-                        <div className="text-center p-4 bg-card/20 rounded-lg border border-primary/20">
-                          <h4 className="font-bold text-primary mb-2 flex items-center justify-center space-x-2">
-                            <Eye className="w-5 h-5" />
-                            <span>Original Scan</span>
-                          </h4>
-                          <p className="text-sm text-muted-foreground">
-                            High-resolution brain anatomy • Click to zoom and explore
-                          </p>
-                        </div>
-                      </div>
-                      
-                      <div className="space-y-4">
-                        <ImageViewer
-                          src={toAbsolute(results.original_image)}
-                          alt="AI Analysis - Alzheimer's detection heatmap"
-                          heatmapSrc={toAbsolute(results.highlighted_image)}
-                          showHeatmapOverlay={true}
-                          onHoverReveal={true}
-                          className="rounded-xl shadow-2xl"
-                        />
-                        <div className="text-center p-4 bg-gradient-to-r from-secondary/10 to-accent/10 rounded-lg border border-secondary/20">
-                          <h4 className="font-bold text-secondary mb-2 flex items-center justify-center space-x-2">
-                            <Brain className="w-5 h-5" />
-                            <span>AI Detection</span>
-                          </h4>
-                          <p className="text-sm text-muted-foreground">
-                            Neural heatmap overlay • Hover to reveal affected regions
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+                  <CardContent className="relative p-6">
+                    <AdvancedMRIViewer
+                      originalSrc={toAbsolute(results.original_image)}
+                      heatmapSrc={toAbsolute(results.highlighted_image)}
+                      saliencyData={results.saliency_data || {}}
+                      predictionData={displayResults}
+                      alt="Advanced MRI Analysis - Alzheimer's Detection"
+                    />
                     
-                    {/* Interactive Features Info */}
+                    {/* Enhanced Features Info */}
                     <div className="mt-6 p-4 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg border border-primary/20">
-                      <div className="grid md:grid-cols-3 gap-4 text-sm">
+                      <div className="grid md:grid-cols-4 gap-4 text-sm">
                         <div className="flex items-center space-x-2">
-                          <Eye className="w-4 h-4 text-primary" />
-                          <span>Click for fullscreen view</span>
+                          <Brain className="w-4 h-4 text-primary" />
+                          <span>Grad-CAM++ Analysis</span>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Target className="w-4 h-4 text-secondary" />
-                          <span>Hover to reveal heatmap</span>
+                          <span>Interactive Saliency</span>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Layers className="w-4 h-4 text-accent" />
-                          <span>Zoom and rotate controls</span>
+                          <span>Multi-slice Navigation</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Activity className="w-4 h-4 text-success" />
+                          <span>Real-time Controls</span>
                         </div>
                       </div>
                     </div>
@@ -475,6 +450,8 @@ export const ResultsPage: React.FC = () => {
                   </div>
                 </CardContent>
               </Card>
+              {/* Validation Report */}
+              <ValidationReport />
             </>
           )}
         </div>

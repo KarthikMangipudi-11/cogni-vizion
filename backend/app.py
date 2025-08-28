@@ -56,11 +56,20 @@ def upload_file():
         heatmap_image = model.generate_gradcam(processed_image, normalized_image)
         
         # Save highlighted image
+        # Generate enhanced heatmap overlay with saliency data
+        gradcam_result = model.generate_gradcam(processed_image, normalized_image)
+        
+        if isinstance(gradcam_result, tuple):
+            heatmap_image, saliency_data = gradcam_result
+        else:
+            heatmap_image = gradcam_result
+            saliency_data = {}
+
         highlighted_filename = f"{file_id}_highlighted.png"
         highlighted_path = os.path.join(PROCESSED_FOLDER, highlighted_filename)
         processor.save_highlighted_image(heatmap_image, highlighted_path)
         
-        # Prepare response
+        # Add saliency data to results
         result = {
             'file_id': file_id,
             'original_image': f"/api/image/{file_id}_original.{file_extension}",
@@ -68,7 +77,8 @@ def upload_file():
             'prediction': prediction_result['prediction'],
             'confidence_scores': prediction_result['confidence_scores'],
             'affected_regions': prediction_result['affected_regions'],
-            'severity_score': prediction_result['severity_score']
+            'severity_score': prediction_result['severity_score'],
+            'saliency_data': saliency_data
         }
         
         # Save results for later retrieval
