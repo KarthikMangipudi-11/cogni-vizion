@@ -190,6 +190,30 @@
     animation: brain-scan 2s ease-in-out infinite;
   }
 
+  /* Hover Scale Animation */
+  .hover-scale {
+    @apply transition-transform duration-200 hover:scale-105;
+  }
+
+  /* Scale Utilities */
+  .scale-102 {
+    transform: scale(1.02);
+  }
+  
+  .scale-105 {
+    transform: scale(1.05);
+  }
+
+  /* Border Width 3 */
+  .border-3 {
+    border-width: 3px;
+  }
+  
+  /* Pulse Animation */
+  .pulse {
+    @apply animate-[pulse_2s_cubic-bezier(0.4,0,0.6,1)_infinite];
+  }
+
   /* Particle Effects */
   .particle {
     position: absolute;

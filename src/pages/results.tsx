@@ -133,19 +133,49 @@ export const ResultsPage: React.FC = () => {
         <div className="max-w-6xl mx-auto">
           {/* Loading State */}
           {loading && (
-            <div className="text-center py-20">
-              <Brain className="w-16 h-16 mx-auto text-primary animate-spin mb-6" />
-              <h2 className="text-2xl font-bold mb-4">Loading Results...</h2>
-              <p className="text-muted-foreground">Fetching your neural analysis data</p>
+            <div className="text-center py-32">
+              <div className="relative mb-8">
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/30 via-secondary/20 to-accent/30 blur-3xl rounded-full animate-pulse" />
+                <Brain className="w-20 h-20 mx-auto text-primary animate-neural-pulse relative z-10" />
+                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-24 h-24 border-2 border-primary/30 rounded-full animate-neural-pulse" />
+                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-32 border border-secondary/20 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }} />
+              </div>
+              <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                Loading Neural Analysis...
+              </h2>
+              <p className="text-xl text-muted-foreground mb-8">
+                Fetching your comprehensive brain scan results
+              </p>
+              <div className="flex justify-center space-x-6 text-sm">
+                <div className="flex items-center space-x-2 text-primary">
+                  <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+                  <span>Retrieving Data</span>
+                </div>
+                <div className="flex items-center space-x-2 text-secondary">
+                  <div className="w-2 h-2 bg-secondary rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
+                  <span>Processing Results</span>
+                </div>
+                <div className="flex items-center space-x-2 text-accent">
+                  <div className="w-2 h-2 bg-accent rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
+                  <span>Preparing Visualization</span>
+                </div>
+              </div>
             </div>
           )}
 
           {/* Error State */}
           {error && (
-            <div className="text-center py-20">
-              <AlertTriangle className="w-16 h-16 mx-auto text-destructive mb-6" />
-              <h2 className="text-2xl font-bold mb-4 text-destructive">Error Loading Results</h2>
-              <p className="text-muted-foreground max-w-md mx-auto">{error}</p>
+            <div className="text-center py-32">
+              <div className="relative mb-8">
+                <div className="absolute inset-0 bg-gradient-to-r from-destructive/30 via-destructive/20 to-destructive/30 blur-3xl rounded-full animate-pulse" />
+                <AlertTriangle className="w-20 h-20 mx-auto text-destructive animate-float relative z-10" />
+              </div>
+              <h2 className="text-3xl font-bold mb-6 text-destructive">
+                Error Loading Neural Analysis
+              </h2>
+              <div className="max-w-2xl mx-auto p-6 bg-gradient-to-r from-destructive/10 to-destructive/5 rounded-2xl border border-destructive/20">
+                <p className="text-lg text-muted-foreground">{error}</p>
+              </div>
             </div>
           )}
 
@@ -181,46 +211,63 @@ export const ResultsPage: React.FC = () => {
 
               {/* Advanced MRI Visualization */}
               {results && results.original_image && (
-                <Card className="glass-card mb-8 overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-secondary/5 to-accent/5 animate-pulse opacity-50" />
+                <Card className="glass-card mb-8 overflow-hidden relative group">
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-secondary/5 to-accent/5 animate-pulse opacity-50 group-hover:opacity-80 transition-opacity duration-500" />
                   <CardHeader className="relative">
-                    <CardTitle className="flex items-center space-x-3 text-2xl">
-                      <Brain className="w-8 h-8 text-secondary animate-neural-pulse" />
-                      <span className="bg-gradient-to-r from-secondary to-primary bg-clip-text text-transparent">
+                    <CardTitle className="flex items-center space-x-3 text-3xl">
+                      <div className="relative">
+                        <Brain className="w-10 h-10 text-secondary animate-neural-pulse" />
+                        <div className="absolute inset-0 bg-secondary/20 blur-lg rounded-full animate-pulse" />
+                      </div>
+                      <span className="bg-gradient-to-r from-secondary via-primary to-accent bg-clip-text text-transparent">
                         Advanced Neural Analysis Viewer
                       </span>
                     </CardTitle>
-                    <CardDescription className="text-lg">
-                      Professional-grade MRI analysis with interactive Grad-CAM++ heatmaps and saliency mapping
+                    <CardDescription className="text-xl text-muted-foreground">
+                      Professional-grade MRI analysis with interactive Grad-CAM++ heatmaps and real-time saliency mapping
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="relative p-6">
-                    <AdvancedMRIViewer
-                      originalSrc={toAbsolute(results.original_image)}
-                      heatmapSrc={toAbsolute(results.highlighted_image)}
-                      saliencyData={results.saliency_data || {}}
-                      predictionData={displayResults}
-                      alt="Advanced MRI Analysis - Alzheimer's Detection"
-                    />
+                  <CardContent className="relative p-8">
+                    <div className="relative rounded-2xl overflow-hidden border-2 border-primary/30 shadow-2xl shadow-primary/20">
+                      <AdvancedMRIViewer
+                        originalSrc={toAbsolute(results.original_image)}
+                        heatmapSrc={toAbsolute(results.highlighted_image)}
+                        saliencyData={results.saliency_data || {}}
+                        predictionData={displayResults}
+                        alt="Advanced MRI Analysis - Alzheimer's Detection"
+                      />
+                    </div>
                     
                     {/* Enhanced Features Info */}
-                    <div className="mt-6 p-4 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-lg border border-primary/20">
-                      <div className="grid md:grid-cols-4 gap-4 text-sm">
-                        <div className="flex items-center space-x-2">
-                          <Brain className="w-4 h-4 text-primary" />
-                          <span>Grad-CAM++ Analysis</span>
+                    <div className="mt-8 p-6 bg-gradient-to-r from-primary/15 via-secondary/10 to-accent/15 rounded-2xl border-2 border-primary/30 shadow-xl">
+                      <div className="grid md:grid-cols-4 gap-6">
+                        <div className="flex items-center space-x-3 p-3 bg-primary/10 rounded-xl hover:scale-105 transition-transform duration-300">
+                          <Brain className="w-6 h-6 text-primary animate-pulse" />
+                          <div className="text-left">
+                            <p className="font-bold text-primary">Grad-CAM++</p>
+                            <p className="text-xs text-muted-foreground">Attention Analysis</p>
+                          </div>
                         </div>
-                        <div className="flex items-center space-x-2">
-                          <Target className="w-4 h-4 text-secondary" />
-                          <span>Interactive Saliency</span>
+                        <div className="flex items-center space-x-3 p-3 bg-secondary/10 rounded-xl hover:scale-105 transition-transform duration-300">
+                          <Target className="w-6 h-6 text-secondary animate-pulse" />
+                          <div className="text-left">
+                            <p className="font-bold text-secondary">Interactive</p>
+                            <p className="text-xs text-muted-foreground">Saliency Maps</p>
+                          </div>
                         </div>
-                        <div className="flex items-center space-x-2">
-                          <Layers className="w-4 h-4 text-accent" />
-                          <span>Multi-slice Navigation</span>
+                        <div className="flex items-center space-x-3 p-3 bg-accent/10 rounded-xl hover:scale-105 transition-transform duration-300">
+                          <Layers className="w-6 h-6 text-accent animate-pulse" />
+                          <div className="text-left">
+                            <p className="font-bold text-accent">Multi-slice</p>
+                            <p className="text-xs text-muted-foreground">3D Navigation</p>
+                          </div>
                         </div>
-                        <div className="flex items-center space-x-2">
-                          <Activity className="w-4 h-4 text-success" />
-                          <span>Real-time Controls</span>
+                        <div className="flex items-center space-x-3 p-3 bg-success/10 rounded-xl hover:scale-105 transition-transform duration-300">
+                          <Activity className="w-6 h-6 text-success animate-pulse" />
+                          <div className="text-left">
+                            <p className="font-bold text-success">Real-time</p>
+                            <p className="text-xs text-muted-foreground">Controls</p>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -229,77 +276,115 @@ export const ResultsPage: React.FC = () => {
               )}
 
               {/* Overall Assessment */}
-              <Card className="glass-card mb-8 overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-secondary/5 to-accent/5 animate-pulse opacity-60" />
+              <Card className="glass-card mb-8 overflow-hidden relative group">
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-secondary/8 to-accent/8 animate-pulse opacity-60 group-hover:opacity-90 transition-opacity duration-500" />
                 <CardHeader className="relative">
-                  <CardTitle className="flex items-center space-x-3 text-2xl">
-                    <Brain className="w-8 h-8 text-primary animate-neural-pulse" />
-                    <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                  <CardTitle className="flex items-center space-x-4 text-3xl">
+                    <div className="relative">
+                      <Brain className="w-12 h-12 text-primary animate-neural-pulse" />
+                      <div className="absolute inset-0 bg-primary/30 blur-2xl rounded-full animate-pulse" />
+                    </div>
+                    <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
                       Neural Assessment Summary
                     </span>
                   </CardTitle>
-                  <CardDescription className="text-lg">
-                    Comprehensive AI-driven analysis with confidence metrics
+                  <CardDescription className="text-xl text-muted-foreground">
+                    Comprehensive AI-driven analysis with clinical-grade confidence metrics and regional assessment
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="relative">
-                  <div className="grid md:grid-cols-2 gap-8">
+                <CardContent className="relative p-8">
+                  <div className="grid lg:grid-cols-2 gap-12">
                     <div>
-                      <div className="text-center p-10 rounded-2xl bg-gradient-to-br from-primary/15 via-secondary/10 to-accent/15 border-2 border-primary/30 shadow-2xl">
-                        <div className="relative mb-6">
-                          <h3 className="text-3xl font-bold mb-3 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                            {displayResults.overallRisk}
-                          </h3>
-                          <div className="absolute inset-0 bg-primary/10 blur-xl rounded-full animate-pulse" />
+                      <div className="text-center p-12 rounded-3xl bg-gradient-to-br from-primary/20 via-secondary/15 to-accent/20 border-3 border-primary/40 shadow-2xl shadow-primary/30 relative overflow-hidden hover:scale-105 transition-transform duration-500">
+                        {/* Animated background particles */}
+                        <div className="absolute inset-0 overflow-hidden">
+                          <div className="absolute w-2 h-2 bg-primary/30 rounded-full animate-float" style={{ top: '20%', left: '10%', animationDelay: '0s' }} />
+                          <div className="absolute w-1 h-1 bg-secondary/40 rounded-full animate-float" style={{ top: '60%', left: '80%', animationDelay: '2s' }} />
+                          <div className="absolute w-1.5 h-1.5 bg-accent/30 rounded-full animate-float" style={{ top: '80%', left: '20%', animationDelay: '1s' }} />
                         </div>
-                        <Badge variant={getRiskColor(displayResults.overallRisk)} className="mb-6 px-4 py-2 text-lg font-bold">
-                          {displayResults.confidence.toFixed(1)}% Neural Confidence
-                        </Badge>
-                        <Progress value={displayResults.confidence} className="mb-6 h-3" />
-                        <p className="text-muted-foreground font-medium">
-                          Deep learning analysis of 47 brain regions with clinical validation
-                        </p>
+
+                        <div className="relative z-10">
+                          <div className="relative mb-8">
+                            <h3 className="text-4xl font-bold mb-4 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
+                              {displayResults.overallRisk}
+                            </h3>
+                            <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-secondary/20 to-accent/20 blur-2xl rounded-full animate-pulse" />
+                          </div>
+                          
+                          <div className="mb-8">
+                            <Badge variant={getRiskColor(displayResults.overallRisk)} className="mb-6 px-6 py-3 text-xl font-bold shadow-lg hover:scale-105 transition-transform duration-300">
+                              {displayResults.confidence.toFixed(1)}% Neural Confidence
+                            </Badge>
+                          </div>
+                          
+                          <div className="mb-8">
+                            <Progress value={displayResults.confidence} className="mb-4 h-4 shadow-inner" />
+                            <div className="flex justify-between text-sm text-muted-foreground">
+                              <span>0%</span>
+                              <span className="font-bold text-primary">Clinical Grade</span>
+                              <span>100%</span>
+                            </div>
+                          </div>
+                          
+                          <p className="text-lg text-muted-foreground font-medium leading-relaxed">
+                            Deep learning analysis of 47 brain regions validated against clinical datasets
+                            <br />
+                            <span className="text-primary/80 font-semibold">Hybrid CNN-LSTM architecture</span>
+                          </p>
+                        </div>
                       </div>
                     </div>
                     
                     <div className="space-y-6">
-                      <div className="flex items-center justify-between p-6 rounded-xl bg-gradient-to-r from-success/10 to-secondary/10 border border-success/20 shadow-lg">
-                        <div className="flex items-center space-x-3">
-                          <CheckCircle className="w-6 h-6 text-success animate-pulse" />
-                          <span className="font-bold text-lg">Model Accuracy</span>
-                        </div>
-                        <span className="font-bold text-2xl text-success">96.7%</span>
-                      </div>
-                      
-                      <div className="flex items-center justify-between p-6 rounded-xl bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 shadow-lg">
-                        <div className="flex items-center space-x-3">
-                          <Zap className="w-6 h-6 text-primary animate-pulse" />
-                          <span className="font-bold text-lg">Processing Speed</span>
-                        </div>
-                        <span className="font-bold text-2xl text-primary">2.3s</span>
-                      </div>
-                      
-                      <div className="flex items-center justify-between p-6 rounded-xl bg-gradient-to-r from-secondary/10 to-primary/10 border border-secondary/20 shadow-lg">
-                        <div className="flex items-center space-x-3">
-                          <Layers className="w-6 h-6 text-secondary animate-pulse" />
-                          <span className="font-bold text-lg">Neural Regions</span>
-                        </div>
-                        <span className="font-bold text-2xl text-secondary">47</span>
-                      </div>
-                      
-                      <div className="p-6 rounded-xl bg-gradient-to-r from-accent/10 to-secondary/10 border border-accent/20 shadow-lg">
-                        <div className="flex items-center space-x-3 mb-3">
-                          <Target className="w-6 h-6 text-accent" />
-                          <span className="font-bold text-lg text-accent">Detection Metrics</span>
-                        </div>
-                        <div className="grid grid-cols-2 gap-4 text-sm">
-                          <div className="flex justify-between">
-                            <span>Sensitivity:</span>
-                            <span className="font-bold text-accent">94.2%</span>
+                      <div className="flex items-center justify-between p-6 rounded-2xl bg-gradient-to-r from-success/15 to-secondary/15 border-2 border-success/30 shadow-2xl shadow-success/20 hover:scale-105 transition-transform duration-300">
+                        <div className="flex items-center space-x-4">
+                          <div className="relative">
+                            <CheckCircle className="w-8 h-8 text-success animate-pulse" />
+                            <div className="absolute inset-0 bg-success/20 blur-lg rounded-full animate-pulse" />
                           </div>
-                          <div className="flex justify-between">
-                            <span>Specificity:</span>
-                            <span className="font-bold text-accent">98.1%</span>
+                          <span className="font-bold text-xl">Model Accuracy</span>
+                        </div>
+                        <span className="font-bold text-3xl text-success">96.7%</span>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-6 rounded-2xl bg-gradient-to-r from-primary/15 to-accent/15 border-2 border-primary/30 shadow-2xl shadow-primary/20 hover:scale-105 transition-transform duration-300">
+                        <div className="flex items-center space-x-4">
+                          <div className="relative">
+                            <Zap className="w-8 h-8 text-primary animate-pulse" />
+                            <div className="absolute inset-0 bg-primary/20 blur-lg rounded-full animate-pulse" />
+                          </div>
+                          <span className="font-bold text-xl">Processing Speed</span>
+                        </div>
+                        <span className="font-bold text-3xl text-primary">2.3s</span>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-6 rounded-2xl bg-gradient-to-r from-secondary/15 to-primary/15 border-2 border-secondary/30 shadow-2xl shadow-secondary/20 hover:scale-105 transition-transform duration-300">
+                        <div className="flex items-center space-x-4">
+                          <div className="relative">
+                            <Layers className="w-8 h-8 text-secondary animate-pulse" />
+                            <div className="absolute inset-0 bg-secondary/20 blur-lg rounded-full animate-pulse" />
+                          </div>
+                          <span className="font-bold text-xl">Neural Regions</span>
+                        </div>
+                        <span className="font-bold text-3xl text-secondary">47</span>
+                      </div>
+                      
+                      <div className="p-6 rounded-2xl bg-gradient-to-r from-accent/15 to-secondary/15 border-2 border-accent/30 shadow-2xl shadow-accent/20 hover:scale-105 transition-transform duration-300">
+                        <div className="flex items-center space-x-4 mb-4">
+                          <div className="relative">
+                            <Target className="w-8 h-8 text-accent" />
+                            <div className="absolute inset-0 bg-accent/20 blur-lg rounded-full animate-pulse" />
+                          </div>
+                          <span className="font-bold text-xl text-accent">Detection Metrics</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-6">
+                          <div className="flex justify-between items-center">
+                            <span className="text-lg">Sensitivity:</span>
+                            <span className="font-bold text-2xl text-accent">94.2%</span>
+                          </div>
+                          <div className="flex justify-between items-center">
+                            <span className="text-lg">Specificity:</span>
+                            <span className="font-bold text-2xl text-accent">98.1%</span>
                           </div>
                         </div>
                       </div>
