@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HomePage } from "./pages/home";
 import { UploadPage } from "./pages/upload";
-import { ResultsPage } from "./pages/results";
+import Results from "./pages/results";
 import { AboutPage } from "./pages/about";
 import NotFound from "./pages/NotFound";
 import { Header } from "./components/layout/header";
@@ -22,7 +22,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/upload" element={<UploadPage />} />
-          <Route path="/results" element={<ResultsPage />} />
+          <Route path="/results" element={<Results />} />
           <Route path="/about" element={<AboutPage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
