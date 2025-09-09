@@ -20,6 +20,9 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         neural: "neural-button text-primary-foreground font-semibold shadow-lg hover:shadow-xl transition-all duration-300",
         glass: "glass-card text-foreground border border-card-border/50 hover:border-primary/30 backdrop-blur-md",
+        quantum: "relative overflow-hidden bg-gradient-to-br from-primary/80 via-secondary/70 to-accent/80 text-primary-foreground font-semibold rounded-xl transition-all duration-500 hover:scale-105 group",
+        hologram: "relative overflow-hidden hologram bg-card/20 text-foreground border border-primary/20 backdrop-blur-xl font-semibold hover:border-primary/40",
+        energy: "relative neural-bg bg-gradient-to-r from-primary via-secondary to-accent text-primary-foreground font-bold rounded-xl overflow-hidden group hover:scale-102",
       },
       size: {
         default: "h-10 px-4 py-2",

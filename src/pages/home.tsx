@@ -17,6 +17,7 @@ export const HomePage: React.FC = () => {
             <div className="relative inline-block mb-6">
               <Brain className="w-20 h-20 mx-auto text-primary animate-float" />
               <div className="absolute inset-0 bg-primary/20 rounded-full blur-3xl animate-pulse-glow" />
+              <div className="morphing-bg absolute inset-0 w-32 h-32 -translate-x-6 -translate-y-6" />
             </div>
             
             <h1 className="text-6xl md:text-8xl font-extrabold mb-8 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent leading-tight">
@@ -36,15 +37,15 @@ export const HomePage: React.FC = () => {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="neural" size="lg" asChild>
+              <Button variant="energy" size="lg" asChild className="hover:glow-primary">
                 <Link to="/upload" className="flex items-center space-x-2">
-                  <Upload className="w-5 h-5" />
+                  <Upload className="w-5 h-5 animate-neural-pulse" />
                   <span>Upload MRI Scan</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </Button>
               
-              <Button variant="glass" size="lg" asChild>
+              <Button variant="quantum" size="lg" asChild className="hover:glow-secondary">
                 <Link to="/about" className="flex items-center space-x-2">
                   <Info className="w-5 h-5" />
                   <span>Learn More</span>
@@ -68,27 +69,38 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            <Card className="glass-card hover:border-primary/30 transition-all duration-300 group">
-              <CardHeader>
-                <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4 group-hover:animate-neural-pulse">
+            <Card className="glass-card hover:border-primary/30 transition-all duration-500 group neural-bg relative overflow-hidden">
+              <div className="morphing-bg absolute inset-0" />
+              <CardHeader className="relative z-10">
+                <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4 group-hover:animate-neural-pulse group-hover:glow-primary">
                   <Zap className="w-6 h-6 text-primary" />
                 </div>
-                <CardTitle className="text-primary">Hybrid CNN-LSTM</CardTitle>
+                <CardTitle className="text-primary group-hover:animate-hologram-flicker">Hybrid CNN-LSTM</CardTitle>
                 <CardDescription>
                   Advanced neural network architecture combining spatial and temporal analysis
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="relative z-10">
                 <p className="text-sm text-muted-foreground">
                   Our hybrid model processes MRI data through convolutional layers for spatial features 
                   and LSTM networks for sequential pattern recognition.
                 </p>
               </CardContent>
+              {Array.from({ length: 2 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="neural-line absolute w-full"
+                  style={{
+                    top: `${30 + i * 40}%`,
+                    animationDelay: `${i * 0.8}s`
+                  }}
+                />
+              ))}
             </Card>
 
-            <Card className="glass-card hover:border-secondary/30 transition-all duration-300 group">
+            <Card className="glass-card hover:border-secondary/30 transition-all duration-500 group transform-3d hover:rotate-y-12">
               <CardHeader>
-                <div className="w-12 h-12 rounded-lg bg-secondary/10 flex items-center justify-center mb-4 group-hover:animate-neural-pulse">
+                <div className="w-12 h-12 rounded-lg bg-secondary/10 flex items-center justify-center mb-4 group-hover:animate-neural-pulse group-hover:glow-secondary">
                   <Shield className="w-6 h-6 text-secondary" />
                 </div>
                 <CardTitle className="text-secondary">High Accuracy</CardTitle>
@@ -102,11 +114,24 @@ export const HomePage: React.FC = () => {
                   outperforming traditional diagnostic methods.
                 </p>
               </CardContent>
+              <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="particle animate-particle-flow"
+                    style={{
+                      left: `${i * 30}%`,
+                      animationDelay: `${i * 2}s`,
+                      animationDuration: '8s'
+                    }}
+                  />
+                ))}
+              </div>
             </Card>
 
-            <Card className="glass-card hover:border-accent/30 transition-all duration-300 group">
+            <Card className="glass-card hover:border-accent/30 transition-all duration-500 group hologram">
               <CardHeader>
-                <div className="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center mb-4 group-hover:animate-neural-pulse">
+                <div className="w-12 h-12 rounded-lg bg-accent/10 flex items-center justify-center mb-4 group-hover:animate-neural-pulse group-hover:glow-accent">
                   <BarChart3 className="w-6 h-6 text-accent" />
                 </div>
                 <CardTitle className="text-accent">Detailed Analysis</CardTitle>
@@ -136,9 +161,9 @@ export const HomePage: React.FC = () => {
               Upload your MRI scan now and receive a comprehensive AI-powered analysis 
               within minutes.
             </p>
-            <Button variant="neural" size="lg" asChild>
+            <Button variant="energy" size="lg" asChild className="hover:glow-primary">
               <Link to="/upload" className="flex items-center space-x-2">
-                <Upload className="w-5 h-5" />
+                <Upload className="w-5 h-5 animate-neural-pulse" />
                 <span>Begin Analysis</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
