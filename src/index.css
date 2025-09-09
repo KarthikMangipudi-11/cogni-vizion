@@ -341,7 +341,7 @@
 
   /* Advanced Neural Button */
   .neural-button {
-    @apply relative overflow-hidden rounded-xl font-semibold transition-all duration-500 group;
+    @apply relative overflow-hidden rounded-xl font-semibold transition-all duration-500;
     background: 
       linear-gradient(135deg, hsl(217 91% 60%) 0%, hsl(178 100% 40%) 35%, hsl(270 80% 60%) 70%, hsl(217 91% 65%) 100%);
     box-shadow: 
