@@ -568,5 +568,3 @@ export const UploadPage: React.FC = () => {
     </div>
   );
 };
-
-export { UploadPage };
