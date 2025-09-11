@@ -47,7 +47,7 @@ export const NeuralBackground: React.FC = () => {
         vy: (Math.random() - 0.5) * (particleType === 'energy' ? 2.5 : 1.5),
         life: Math.random() * 400 + 200,
         maxLife: Math.random() * 400 + 200,
-        size: particleType === 'energy' ? Math.random() * 1.5 + 0.5 : Math.random() * 1 + 0.3,
+        size: particleType === 'energy' ? Math.random() * 0.5 + 0.2 : Math.random() * 0.3 + 0.1,
         hue: particleType === 'neural' ? 217 + Math.random() * 40 : Math.random() * 360,
         opacity: Math.random() * 0.9 + 0.3,
         type: particleType,
