@@ -47,7 +47,7 @@ export const NeuralBackground: React.FC = () => {
         vy: (Math.random() - 0.5) * (particleType === 'energy' ? 2.5 : 1.5),
         life: Math.random() * 400 + 200,
         maxLife: Math.random() * 400 + 200,
-        size: particleType === 'energy' ? Math.random() * 4 + 2 : Math.random() * 3 + 1,
+        size: particleType === 'energy' ? Math.random() * 1.5 + 0.5 : Math.random() * 1 + 0.3,
         hue: particleType === 'neural' ? 217 + Math.random() * 40 : Math.random() * 360,
         opacity: Math.random() * 0.9 + 0.3,
         type: particleType,
@@ -58,7 +58,7 @@ export const NeuralBackground: React.FC = () => {
 
     const initParticles = () => {
       particlesRef.current = [];
-      for (let i = 0; i < 300; i++) {
+      for (let i = 0; i < 120; i++) {
         particlesRef.current.push(createParticle());
       }
     };
@@ -322,34 +322,12 @@ export const NeuralBackground: React.FC = () => {
         style={{ background: 'transparent' }}
       />
       
-      {/* Enhanced CSS Particle Layers */}
-      <div className="fixed inset-0 pointer-events-none z-5 overflow-hidden">
-        {/* Morphing gradient backgrounds */}
-        <div className="morphing-bg absolute top-10 left-10 w-96 h-96" />
-        <div className="morphing-bg absolute bottom-10 right-10 w-80 h-80" style={{ animationDelay: '3s' }} />
-        <div className="morphing-bg absolute top-1/2 left-1/3 w-64 h-64" style={{ animationDelay: '6s' }} />
-        
-        {/* Floating neural lines */}
-        <div className="neural-line absolute top-1/4 left-0 w-full" style={{ animationDelay: '0s' }} />
-        <div className="neural-line absolute top-2/4 left-0 w-full" style={{ animationDelay: '1s' }} />
-        <div className="neural-line absolute top-3/4 left-0 w-full" style={{ animationDelay: '2s' }} />
-        
-        {/* CSS particles with new animations */}
-        {Array.from({ length: 15 }).map((_, i) => (
-          <div
-            key={i}
-            className="particle animate-particle-flow"
-            style={{
-              left: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 12}s`,
-              animationDuration: `${8 + Math.random() * 8}s`
-            }}
-          />
-        ))}
+      {/* Subtle background enhancement */}
+      <div className="fixed inset-0 pointer-events-none z-5 overflow-hidden opacity-30">
+        {/* Minimal floating elements */}
+        <div className="morphing-bg absolute top-10 right-10 w-32 h-32" />
+        <div className="morphing-bg absolute bottom-10 left-10 w-24 h-24" style={{ animationDelay: '4s' }} />
       </div>
-      
-      {/* Holographic overlay */}
-      <div className="fixed inset-0 pointer-events-none z-10 hologram opacity-30" />
     </>
   );
 };
