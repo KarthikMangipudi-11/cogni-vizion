@@ -18,18 +18,18 @@ export const HomePage: React.FC = () => {
               <Brain className="w-20 h-20 mx-auto text-primary animate-float" />
             </div>
             
-            <h1 className="text-6xl md:text-8xl font-extrabold mb-8 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent leading-tight">
+            <h1 className="text-4xl md:text-6xl font-extrabold mb-8 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent leading-tight">
               NeuroScan AI
             </h1>
             
-            <h2 className="text-2xl md:text-4xl text-foreground mb-6 font-bold">
+            <h2 className="text-lg md:text-2xl text-foreground mb-6 font-bold">
               A Novel Hybrid Deep Learning Approach for
             </h2>
-            <h3 className="text-3xl md:text-5xl font-bold text-primary mb-12">
+            <h3 className="text-xl md:text-3xl font-bold text-primary mb-12">
               Early Alzheimer's Disease Diagnosis
             </h3>
             
-            <p className="text-xl text-muted-foreground mb-12 max-w-4xl mx-auto leading-relaxed font-medium">
+            <p className="text-base text-muted-foreground mb-12 max-w-4xl mx-auto leading-relaxed font-medium">
               Leveraging advanced CNN-LSTM hybrid neural networks to analyze MRI scans 
               with unprecedented accuracy, enabling early detection and intervention for better patient outcomes.
             </p>
@@ -58,10 +58,10 @@ export const HomePage: React.FC = () => {
       <section className="relative z-20 py-20 px-6">
         <div className="container mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+            <h2 className="text-2xl md:text-4xl font-bold mb-6 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
               Advanced AI Technology
             </h2>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto font-medium">
+            <p className="text-base text-muted-foreground max-w-3xl mx-auto font-medium">
               Combining cutting-edge machine learning with medical expertise for accurate diagnosis
             </p>
           </div>
@@ -128,10 +128,10 @@ export const HomePage: React.FC = () => {
       <section className="relative z-20 py-20 px-6">
         <div className="container mx-auto text-center">
           <div className="glass-card max-w-4xl mx-auto p-12">
-            <h2 className="text-4xl md:text-5xl font-bold mb-8 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+            <h2 className="text-2xl md:text-4xl font-bold mb-8 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
               Ready to Get Started?
             </h2>
-            <p className="text-xl text-muted-foreground mb-10 max-w-3xl mx-auto font-medium">
+            <p className="text-base text-muted-foreground mb-10 max-w-3xl mx-auto font-medium">
               Upload your MRI scan now and receive a comprehensive AI-powered analysis 
               within minutes.
             </p>

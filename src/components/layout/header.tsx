@@ -18,10 +18,10 @@ export const Header: React.FC = () => {
               <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl group-hover:animate-pulse-glow" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+              <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
                 NeuroScan AI
               </h1>
-              <p className="text-sm text-muted-foreground font-medium">Advanced Alzheimer's Detection</p>
+              <p className="text-xs text-muted-foreground font-medium">Advanced Alzheimer's Detection</p>
             </div>
           </Link>
 
