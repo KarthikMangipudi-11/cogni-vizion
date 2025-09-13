@@ -66,10 +66,10 @@ const Results = () => {
       },
       
       saliency_data: [
-        { x: 120, y: 80, score: 0.97, region: "Hippocampus", activation_strength: "Very High", confidence: 0.95 },
-        { x: 200, y: 120, score: 0.89, region: "Temporal Cortex", activation_strength: "High", confidence: 0.87 },
-        { x: 150, y: 50, score: 0.76, region: "Frontal Lobe", activation_strength: "Medium", confidence: 0.82 },
-        { x: 180, y: 90, score: 0.68, region: "Parietal Lobe", activation_strength: "Medium", confidence: 0.71 }
+        { x: 180, y: 120, score: 0.97, region: "Hippocampus", activation_strength: "Very High", confidence: 0.95 },
+        { x: 280, y: 180, score: 0.89, region: "Temporal Cortex", activation_strength: "High", confidence: 0.87 },
+        { x: 220, y: 80, score: 0.76, region: "Frontal Lobe", activation_strength: "Medium", confidence: 0.82 },
+        { x: 260, y: 140, score: 0.68, region: "Parietal Lobe", activation_strength: "Medium", confidence: 0.71 }
       ],
       
       clinical_interpretation: "MRI findings demonstrate mild hippocampal atrophy and subtle temporal cortex changes consistent with prodromal Alzheimer's pathology. Early intervention recommended.",

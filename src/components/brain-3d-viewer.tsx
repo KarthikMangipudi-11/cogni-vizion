@@ -42,7 +42,18 @@ export const Brain3DViewer: React.FC<Brain3DViewerProps> = ({
 
     const img = new Image();
     img.onload = () => {
+      console.log('MRI image loaded successfully:', originalImage);
       renderScene(ctx, img);
+    };
+    img.onerror = (error) => {
+      console.error('Failed to load MRI image:', originalImage, error);
+      // Render a placeholder or error message
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#666';
+      ctx.font = '16px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Image loading failed', canvas.width / 2, canvas.height / 2);
     };
     img.src = originalImage;
   }, [originalImage, rotation, zoom, pan, showHeatmap, heatmapOpacity]);
@@ -93,6 +104,9 @@ export const Brain3DViewer: React.FC<Brain3DViewerProps> = ({
           image.height
         );
         ctx.restore();
+      };
+      heatmap.onerror = (error) => {
+        console.error('Failed to load heatmap image:', heatmapImage, error);
       };
       heatmap.src = heatmapImage;
     }
