@@ -224,12 +224,14 @@ export const UploadPage: React.FC = () => {
       <NeuralBackground />
       
       <div className="relative z-20 container mx-auto px-6 py-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
-            <div className="relative inline-block mb-6">
-              <Brain className="w-20 h-20 mx-auto text-primary animate-float" />
-              <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full animate-pulse" />
-            </div>
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-12">
+              <div className="relative inline-block mb-6 transform-3d">
+                <Brain className="w-20 h-20 mx-auto text-primary animate-float glow-primary" />
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/30 via-secondary/20 to-accent/30 blur-3xl rounded-full animate-neural-pulse" />
+                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-32 border-2 border-primary/20 rounded-full animate-pulse" />
+                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-40 h-40 border border-secondary/10 rounded-full animate-neural-pulse" style={{animationDelay: '1s'}} />
+              </div>
             <h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
               Upload MRI Scan
             </h1>
@@ -257,8 +259,9 @@ export const UploadPage: React.FC = () => {
           </div>
 
           <div className="grid lg:grid-cols-2 gap-8">
-            <Card className="glass-card relative overflow-hidden group">
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-secondary/5 to-accent/5 animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <Card className="glass-card relative overflow-hidden group transform-3d hover:rotate-y-6 transition-all duration-700">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-secondary/8 to-accent/10 animate-morphing-glow opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute inset-0 neural-bg opacity-5 group-hover:opacity-10 transition-opacity duration-500" />
               <CardHeader className="relative">
                 <CardTitle className="flex items-center space-x-3 text-2xl">
                   <Upload className="w-8 h-8 text-primary animate-float" />
@@ -298,12 +301,14 @@ export const UploadPage: React.FC = () => {
                   />
                   
                   {!file ? (
-                    <div className="space-y-8 relative z-5">
-                      <div className="relative">
-                        <div className="absolute inset-0 bg-gradient-to-r from-primary/30 via-secondary/20 to-accent/30 blur-3xl rounded-full animate-pulse" />
-                        <Upload className="w-20 h-20 mx-auto text-primary animate-float relative z-10" />
-                        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-24 h-24 border-2 border-primary/30 rounded-full animate-neural-pulse" />
-                      </div>
+                      <div className="space-y-8 relative z-5">
+                        <div className="relative transform-3d">
+                          <div className="absolute inset-0 bg-gradient-to-r from-primary/40 via-secondary/30 to-accent/40 blur-3xl rounded-full animate-neural-pulse" />
+                          <Upload className="w-20 h-20 mx-auto text-primary animate-float relative z-10 glow-primary" />
+                          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-24 h-24 border-2 border-primary/30 rounded-full animate-neural-pulse" />
+                          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-32 border border-secondary/20 rounded-full animate-pulse" style={{animationDelay: '0.5s'}} />
+                          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-40 h-40 border border-accent/10 rounded-full animate-neural-pulse" style={{animationDelay: '1.5s'}} />
+                        </div>
                       <div>
                         <h3 className="text-2xl font-bold mb-4 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
                           Drop your MRI scan here

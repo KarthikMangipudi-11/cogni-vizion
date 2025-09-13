@@ -144,11 +144,14 @@ const Results = () => {
         <div className="max-w-6xl mx-auto">
           {/* Enhanced Header */}
           <div className="text-center mb-16">
-            <div className="relative inline-block mb-8">
+            <div className="relative inline-block mb-8 transform-3d">
               <div className="relative">
-                <Brain className="w-20 h-20 mx-auto text-primary animate-float" />
-                <div className="absolute inset-0 bg-gradient-to-r from-primary/30 via-secondary/20 to-accent/30 blur-3xl rounded-full animate-pulse" />
+                <Brain className="w-20 h-20 mx-auto text-primary animate-float glow-primary" />
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/40 via-secondary/30 to-accent/40 blur-3xl rounded-full animate-neural-pulse" />
                 <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-24 h-24 border-2 border-primary/30 rounded-full animate-neural-pulse" />
+                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-32 border border-secondary/20 rounded-full animate-pulse" style={{animationDelay: '0.7s'}} />
+                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-40 h-40 border border-accent/10 rounded-full animate-neural-pulse" style={{animationDelay: '1.2s'}} />
+                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-48 h-48 border border-primary/5 rounded-full animate-pulse" style={{animationDelay: '2s'}} />
               </div>
             </div>
             <h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
@@ -184,7 +187,8 @@ const Results = () => {
                 />
 
                 {/* Clinical Summary */}
-                <Card className="glass-card border-primary/30 animate-scale-in">
+                <Card className="glass-card border-primary/30 animate-scale-in transform-3d hover:rotate-y-3 transition-all duration-500 group">
+                  <div className="absolute inset-0 neural-bg opacity-5 group-hover:opacity-10 transition-opacity duration-500" />
                   <CardHeader>
                     <CardTitle className="flex items-center space-x-3 text-2xl">
                       <CheckCircle className="w-8 h-8 text-success animate-pulse" />
@@ -223,7 +227,8 @@ const Results = () => {
               </div>
 
               {/* Performance Metrics */}
-              <Card className="glass-card border-secondary/30">
+              <Card className="glass-card border-secondary/30 transform-3d hover:rotate-y-2 transition-all duration-700 group">
+                <div className="absolute inset-0 bg-gradient-to-br from-secondary/5 via-accent/5 to-primary/5 animate-morphing-glow opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-3 text-2xl">
                     <BarChart3 className="w-8 h-8 text-secondary animate-float" />
@@ -262,7 +267,8 @@ const Results = () => {
               </Card>
 
               {/* Biomarker Analysis */}
-              <Card className="glass-card border-accent/30">
+              <Card className="glass-card border-accent/30 transform-3d hover:rotate-y-1 transition-all duration-600 group">
+                <div className="absolute inset-0 bg-gradient-to-br from-accent/8 via-primary/5 to-secondary/8 animate-neural-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-3 text-2xl">
                     <Activity className="w-8 h-8 text-accent animate-float" />
