@@ -194,65 +194,50 @@ const Results = () => {
 
           {results && (
             <div className="grid gap-8">
-              {/* Enhanced 3D Viewer */}
-              <div className="grid lg:grid-cols-2 gap-8">
-                <Brain3DViewer
-                  originalImage={results.original_image}
-                  heatmapImage={results.gradcam_image}
-                  detectedRegions={results.affected_regions.map((region: any) => ({
-                    x: region.x,
-                    y: region.y,
-                    width: 50,
-                    height: 50,
-                    confidence: region.score,
-                    region: region.region
-                  }))}
-                  className="animate-fade-in"
-                />
+              {/* Main Analysis Card */}
+              <Card className="glass-card border-primary/30">
+                <CardHeader className="text-center">
+                  <CardTitle className="flex items-center justify-center space-x-3 text-3xl">
+                    <CheckCircle className="w-10 h-10 text-success animate-pulse" />
+                    <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                      AI Analysis Complete
+                    </span>
+                  </CardTitle>
+                  <CardDescription className="text-lg mt-2">
+                    {results.predicted_class}
+                  </CardDescription>
+                </CardHeader>
+              </Card>
 
-                {/* Clinical Summary */}
-                <Card className="glass-card border-primary/30 animate-scale-in transform-3d hover:rotate-y-3 transition-all duration-500 group">
-                  <div className="absolute inset-0 neural-bg opacity-5 group-hover:opacity-10 transition-opacity duration-500" />
-                  <CardHeader>
-                    <CardTitle className="flex items-center space-x-3 text-2xl">
-                      <CheckCircle className="w-8 h-8 text-success animate-pulse" />
-                      <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                        Clinical Assessment
-                      </span>
-                    </CardTitle>
-                    <CardDescription className="text-lg">
-                      AI-powered diagnostic analysis with clinical interpretation
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    {/* Diagnosis */}
-                    <div className="text-center p-8 bg-gradient-to-br from-primary/15 via-secondary/10 to-accent/15 rounded-2xl border-2 border-primary/30 relative overflow-hidden">
-                      <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-secondary/5 to-accent/5 animate-pulse" />
-                      <div className="relative z-10">
-                        <h3 className="text-3xl font-bold text-primary mb-4">
-                          {results.predicted_class}
-                        </h3>
-                        <div className="text-6xl font-bold text-primary mb-4 animate-neural-pulse">
-                          {Math.round(results.confidence * 100)}%
-                        </div>
-                        <p className="text-sm text-muted-foreground">Model Confidence</p>
-                      </div>
-                    </div>
-
-                     {/* Analysis Info */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="p-4 bg-gradient-to-br from-card/50 to-secondary/5 rounded-xl border border-card-border">
-                        <p className="text-xs text-muted-foreground mb-1">Analysis Time</p>
-                        <p className="text-lg font-bold text-secondary">{results.analysis_time}</p>
-                      </div>
-                      <div className="p-4 bg-gradient-to-br from-card/50 to-accent/5 rounded-xl border border-card-border">
-                        <p className="text-xs text-muted-foreground mb-1">Model Version</p>
-                        <p className="text-sm font-bold text-accent">{results.model_version}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
+              {/* Interactive Brain Viewer */}
+              <Card className="glass-card border-accent/30">
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-3 text-2xl">
+                    <Brain className="w-8 h-8 text-accent" />
+                    <span className="bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent">
+                      Interactive Brain Analysis
+                    </span>
+                  </CardTitle>
+                  <CardDescription className="text-base">
+                    Drag: Rotate • Shift+Drag: Pan • Scroll: Zoom
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Brain3DViewer
+                    originalImage={results.original_image}
+                    heatmapImage={results.gradcam_image}
+                    detectedRegions={results.affected_regions.map((region: any) => ({
+                      x: region.x,
+                      y: region.y,
+                      width: 50,
+                      height: 50,
+                      confidence: region.score,
+                      region: region.region
+                    }))}
+                    className="animate-fade-in"
+                  />
+                </CardContent>
+              </Card>
 
               {/* Performance Metrics */}
               <Card className="glass-card border-secondary/30 transform-3d hover:rotate-y-2 transition-all duration-700 group">
@@ -298,7 +283,7 @@ const Results = () => {
               <Card className="glass-card border-accent/30">
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-3 text-2xl">
-                    <Brain className="w-8 h-8 text-accent animate-float" />
+                    <Brain className="w-8 h-8 text-accent" />
                     <span className="bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent">
                       Affected Brain Regions
                     </span>
@@ -308,27 +293,44 @@ const Results = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid md:grid-cols-2 gap-6">
-                    {results.affected_regions.map((region: any, index: number) => (
-                      <div key={index} className="p-6 bg-gradient-to-br from-card/40 to-accent/5 rounded-xl border border-card-border">
-                        <div className="flex justify-between items-start mb-3">
-                          <h4 className="font-semibold text-lg text-accent">
-                            {region.region}
-                          </h4>
-                          <Badge variant={region.severity.includes('High') ? 'destructive' : 'outline'}>
-                            {region.severity}
-                          </Badge>
+                  <div className="space-y-4">
+                    {results.affected_regions.map((region: any, index: number) => {
+                      const colors = ['hsl(var(--primary))', 'hsl(var(--secondary))', 'hsl(var(--accent))', 'hsl(var(--chart-2))'];
+                      const regionColor = colors[index % colors.length];
+                      
+                      return (
+                        <div 
+                          key={index} 
+                          className="flex items-center justify-between p-6 bg-gradient-to-r from-card/40 to-card/20 rounded-xl border border-card-border hover:scale-[1.02] transition-transform duration-300"
+                        >
+                          <div className="flex items-center space-x-4 flex-1">
+                            <div 
+                              className="w-3 h-3 rounded-full animate-pulse" 
+                              style={{ backgroundColor: regionColor }}
+                            />
+                            <div className="flex-1">
+                              <h4 className="font-semibold text-lg text-foreground">
+                                {region.region}
+                              </h4>
+                              <p className="text-sm text-muted-foreground mt-1">
+                                {region.description}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="text-right ml-4">
+                            <div className="text-2xl font-bold" style={{ color: regionColor }}>
+                              {(region.score * 100).toFixed(1)}%
+                            </div>
+                            <Badge 
+                              variant={region.severity.includes('High') ? 'destructive' : 'outline'}
+                              className="mt-2"
+                            >
+                              {region.severity}
+                            </Badge>
+                          </div>
                         </div>
-                        <p className="text-sm text-muted-foreground mb-4">
-                          {region.description}
-                        </p>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-muted-foreground">Detection Confidence</span>
-                          <span className="text-sm font-bold text-accent">{(region.score * 100).toFixed(1)}%</span>
-                        </div>
-                        <Progress value={region.score * 100} className="mt-2 h-2" />
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </CardContent>
               </Card>
