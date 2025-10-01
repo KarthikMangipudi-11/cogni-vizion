@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { ArrowLeft, Download, Brain, Activity, AlertTriangle, CheckCircle, Eye, BarChart3, Stethoscope, Sun, TrendingUp, Shield, Target, Zap, Heart, Award, Users, Calendar } from 'lucide-react';
+import { ArrowLeft, Download, Brain, Activity, CheckCircle, BarChart3, Stethoscope, Sun, Shield, Target, Zap, Heart, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -40,101 +40,125 @@ const Results = () => {
       analysis_time: "1.8 seconds",
       model_version: "CogniVision Neural Network v3.2",
       
-      // Clinically Accurate Performance Metrics
+      // Model Performance Metrics
       accuracy: 96.4,
       precision: 94.7,
       recall: 92.8,
       f1_score: 93.7,
       specificity: 97.1,
-      sensitivity: 92.8,
       auc_score: 0.954,
       
-      // Enhanced Clinical Analysis
-      probability_distribution: {
-        "Normal": 0.076,
-        "Mild Cognitive Impairment": 0.924,
-        "Moderate Alzheimer's Disease": 0.000,
-        "Severe Alzheimer's Disease": 0.000
-      },
-      
-      // Advanced Biomarker Analysis
-      biomarkers: {
-        hippocampal_volume: { value: 3250, unit: "mm³", percentile: 15, status: "Reduced" },
-        cortical_thickness: { value: 2.1, unit: "mm", percentile: 25, status: "Mild Atrophy" },
-        ventricular_volume: { value: 42000, unit: "mm³", percentile: 75, status: "Enlarged" },
-        white_matter_integrity: { value: 0.72, unit: "FA", percentile: 35, status: "Mild Decline" }
-      },
-      
-      saliency_data: [
-        { x: 180, y: 120, score: 0.97, region: "Hippocampus", activation_strength: "Very High", confidence: 0.95 },
-        { x: 280, y: 180, score: 0.89, region: "Temporal Cortex", activation_strength: "High", confidence: 0.87 },
-        { x: 220, y: 80, score: 0.76, region: "Frontal Lobe", activation_strength: "Medium", confidence: 0.82 },
-        { x: 260, y: 140, score: 0.68, region: "Parietal Lobe", activation_strength: "Medium", confidence: 0.71 }
-      ],
-      
-      clinical_interpretation: "MRI findings demonstrate mild hippocampal atrophy and subtle temporal cortex changes consistent with prodromal Alzheimer's pathology. Early intervention recommended.",
-      
-      // Evidence-Based Treatment Recommendations
-      treatment_recommendations: [
-        {
-          category: "Pharmacological",
-          priority: "High",
-          treatments: [
-            "Cholinesterase inhibitors (Donepezil 5-10mg daily) - May slow cognitive decline",
-            "Memantine consideration for moderate stages - NMDA receptor antagonist",
-            "Vitamin E supplementation (400-800 IU daily) - Antioxidant support"
-          ]
+      // Affected Brain Regions - Where Alzheimer's is Located
+      affected_regions: [
+        { 
+          region: "Hippocampus", 
+          severity: "High", 
+          description: "Significant atrophy detected - Primary memory formation center",
+          x: 180, y: 120, score: 0.97
         },
-        {
-          category: "Non-Pharmacological", 
-          priority: "Essential",
-          treatments: [
-            "Cognitive stimulation therapy - 30-45 minutes, 3x weekly",
-            "Regular aerobic exercise - 150 minutes moderate intensity weekly", 
-            "Mediterranean diet implementation - Neuroprotective nutrition",
-            "Social engagement activities - Maintain cognitive reserve"
-          ]
+        { 
+          region: "Temporal Cortex", 
+          severity: "Medium-High", 
+          description: "Moderate degeneration - Affects language and auditory processing",
+          x: 280, y: 180, score: 0.89
         },
-        {
-          category: "Monitoring & Follow-up",
-          priority: "Critical", 
-          treatments: [
-            "MRI follow-up in 6 months - Track progression markers",
-            "Neuropsychological assessment quarterly - Cognitive monitoring",
-            "CSF biomarker analysis - Amyloid/Tau protein levels",
-            "Caregiver education and support resources"
-          ]
+        { 
+          region: "Frontal Lobe", 
+          severity: "Medium", 
+          description: "Mild changes - May impact decision making and behavior",
+          x: 220, y: 80, score: 0.76
+        },
+        { 
+          region: "Parietal Lobe", 
+          severity: "Mild", 
+          description: "Early stage changes - Spatial awareness may be affected",
+          x: 260, y: 140, score: 0.68
         }
       ],
       
-      risk_factors: [
-        { factor: "Age", risk: "High", modifiable: false },
-        { factor: "APOE4 carrier", risk: "Medium", modifiable: false },
-        { factor: "Hypertension", risk: "Medium", modifiable: true },
-        { factor: "Sleep disorders", risk: "Medium", modifiable: true }
+      // Clinical Treatments
+      clinical_treatments: [
+        {
+          name: "Cholinesterase Inhibitors",
+          dosage: "Donepezil 5-10mg daily",
+          purpose: "Slows cognitive decline by increasing acetylcholine levels",
+          effectiveness: "Moderate to High"
+        },
+        {
+          name: "Memantine",
+          dosage: "5-20mg daily (gradual increase)",
+          purpose: "NMDA receptor antagonist for moderate to severe stages",
+          effectiveness: "Moderate"
+        },
+        {
+          name: "Combination Therapy",
+          dosage: "Donepezil + Memantine",
+          purpose: "Enhanced effectiveness for moderate Alzheimer's",
+          effectiveness: "High"
+        },
+        {
+          name: "Aducanumab (Aduhelm)",
+          dosage: "Monthly infusion",
+          purpose: "Reduces amyloid plaques (FDA approved, specialist consultation required)",
+          effectiveness: "Under Clinical Review"
+        }
+      ],
+      
+      // Natural Treatments & Lifestyle
+      natural_treatments: [
+        {
+          category: "Diet & Nutrition",
+          treatments: [
+            "Mediterranean Diet - Rich in omega-3, antioxidants, and healthy fats",
+            "Turmeric/Curcumin - Anti-inflammatory properties (500-1000mg daily)",
+            "Omega-3 Fatty Acids - DHA/EPA supplements (1000-2000mg daily)",
+            "Green Tea - EGCG compound shows neuroprotective effects",
+            "Blueberries & Dark Leafy Greens - High antioxidant content"
+          ]
+        },
+        {
+          category: "Physical Exercise",
+          treatments: [
+            "Aerobic Exercise - 150 minutes weekly (walking, swimming, cycling)",
+            "Strength Training - 2-3 sessions per week",
+            "Yoga & Tai Chi - Improves balance and reduces stress",
+            "Dance - Combines physical activity with cognitive engagement"
+          ]
+        },
+        {
+          category: "Cognitive Activities",
+          treatments: [
+            "Brain Training Games - Daily cognitive stimulation exercises",
+            "Learning New Skills - Languages, instruments, or crafts",
+            "Reading & Puzzles - Crosswords, sudoku, jigsaw puzzles",
+            "Social Engagement - Regular interaction with family and friends",
+            "Music Therapy - Listening to or playing music"
+          ]
+        },
+        {
+          category: "Sleep & Stress Management",
+          treatments: [
+            "Quality Sleep - 7-9 hours nightly (critical for brain health)",
+            "Meditation - 10-20 minutes daily reduces stress hormones",
+            "Mindfulness Practice - Present-moment awareness exercises",
+            "Stress Reduction - Avoid chronic stress, practice relaxation techniques"
+          ]
+        },
+        {
+          category: "Supplements",
+          treatments: [
+            "Vitamin E - 400-800 IU daily (antioxidant support)",
+            "B Vitamins - B6, B12, Folate (supports brain metabolism)",
+            "Ginkgo Biloba - May improve blood flow to brain (consult doctor)",
+            "Coenzyme Q10 - Cellular energy and antioxidant support"
+          ]
+        }
       ]
     };
 
     setResults(mockResults);
   }, [searchParams]);
 
-  const getRiskColor = (risk: string) => {
-    switch (risk.toLowerCase()) {
-      case 'high': return 'destructive';
-      case 'medium': return 'outline';
-      case 'low': return 'secondary';
-      default: return 'outline';
-    }
-  };
-
-  const getPriorityColor = (priority: string) => {
-    switch (priority.toLowerCase()) {
-      case 'high': return 'destructive';
-      case 'essential': return 'secondary';
-      case 'critical': return 'destructive';
-      default: return 'secondary';
-    }
-  };
 
   return (
     <div className="relative min-h-screen pt-24">
@@ -175,13 +199,13 @@ const Results = () => {
                 <Brain3DViewer
                   originalImage={results.original_image}
                   heatmapImage={results.gradcam_image}
-                  detectedRegions={results.saliency_data.map((point: any) => ({
-                    x: point.x,
-                    y: point.y,
+                  detectedRegions={results.affected_regions.map((region: any) => ({
+                    x: region.x,
+                    y: region.y,
                     width: 50,
                     height: 50,
-                    confidence: point.confidence,
-                    region: point.region
+                    confidence: region.score,
+                    region: region.region
                   }))}
                   className="animate-fade-in"
                 />
@@ -215,12 +239,16 @@ const Results = () => {
                       </div>
                     </div>
 
-                    {/* Clinical Interpretation */}
-                    <div className="p-6 bg-gradient-to-br from-card/50 to-primary/5 rounded-xl border border-card-border">
-                      <h4 className="font-semibold text-lg mb-3 text-primary">Clinical Interpretation</h4>
-                      <p className="text-muted-foreground leading-relaxed">
-                        {results.clinical_interpretation}
-                      </p>
+                     {/* Analysis Info */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="p-4 bg-gradient-to-br from-card/50 to-secondary/5 rounded-xl border border-card-border">
+                        <p className="text-xs text-muted-foreground mb-1">Analysis Time</p>
+                        <p className="text-lg font-bold text-secondary">{results.analysis_time}</p>
+                      </div>
+                      <div className="p-4 bg-gradient-to-br from-card/50 to-accent/5 rounded-xl border border-card-border">
+                        <p className="text-xs text-muted-foreground mb-1">Model Version</p>
+                        <p className="text-sm font-bold text-accent">{results.model_version}</p>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
@@ -266,141 +294,120 @@ const Results = () => {
                 </CardContent>
               </Card>
 
-              {/* Biomarker Analysis */}
-              <Card className="glass-card border-accent/30 transform-3d hover:rotate-y-1 transition-all duration-600 group">
-                <div className="absolute inset-0 bg-gradient-to-br from-accent/8 via-primary/5 to-secondary/8 animate-neural-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              {/* Affected Brain Regions */}
+              <Card className="glass-card border-accent/30">
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-3 text-2xl">
-                    <Activity className="w-8 h-8 text-accent animate-float" />
+                    <Brain className="w-8 h-8 text-accent animate-float" />
                     <span className="bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent">
-                      Neuroimaging Biomarkers
+                      Affected Brain Regions
                     </span>
                   </CardTitle>
                   <CardDescription className="text-lg">
-                    Quantitative analysis of key brain regions and structures
+                    Alzheimer's disease location and severity analysis
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="grid md:grid-cols-2 gap-6">
-                    {Object.entries(results.biomarkers).map(([key, biomarker]: [string, any]) => (
-                      <div key={key} className="p-6 bg-gradient-to-br from-card/40 to-accent/5 rounded-xl border border-card-border">
-                        <div className="flex justify-between items-start mb-4">
-                          <div>
-                            <h4 className="font-semibold text-lg capitalize text-accent">
-                              {key.replace('_', ' ')}
-                            </h4>
-                            <p className="text-sm text-muted-foreground">
-                              {biomarker.percentile}th percentile
-                            </p>
-                          </div>
-                          <Badge variant={biomarker.status === 'Normal' ? 'secondary' : 'destructive'}>
-                            {biomarker.status}
+                    {results.affected_regions.map((region: any, index: number) => (
+                      <div key={index} className="p-6 bg-gradient-to-br from-card/40 to-accent/5 rounded-xl border border-card-border">
+                        <div className="flex justify-between items-start mb-3">
+                          <h4 className="font-semibold text-lg text-accent">
+                            {region.region}
+                          </h4>
+                          <Badge variant={region.severity.includes('High') ? 'destructive' : 'outline'}>
+                            {region.severity}
                           </Badge>
                         </div>
-                        <div className="flex items-baseline space-x-2">
-                          <span className="text-2xl font-bold text-accent">
-                            {biomarker.value.toLocaleString()}
-                          </span>
-                          <span className="text-sm text-muted-foreground">
-                            {biomarker.unit}
-                          </span>
+                        <p className="text-sm text-muted-foreground mb-4">
+                          {region.description}
+                        </p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-muted-foreground">Detection Confidence</span>
+                          <span className="text-sm font-bold text-accent">{(region.score * 100).toFixed(1)}%</span>
                         </div>
-                        <Progress value={biomarker.percentile} className="mt-4 h-2" />
+                        <Progress value={region.score * 100} className="mt-2 h-2" />
                       </div>
                     ))}
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Treatment Recommendations */}
+              {/* Clinical Treatments */}
               <Card className="glass-card border-primary/30">
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-3 text-2xl">
                     <Stethoscope className="w-8 h-8 text-primary animate-float" />
                     <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                      Evidence-Based Treatment Plan
+                      Clinical Treatments
                     </span>
                   </CardTitle>
                   <CardDescription className="text-lg">
-                    Personalized clinical recommendations based on current guidelines
+                    FDA-approved medications and medical interventions
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {results.clinical_treatments.map((treatment: any, index: number) => (
+                    <div key={index} className="p-6 bg-gradient-to-br from-card/40 to-primary/5 rounded-xl border border-card-border">
+                      <div className="flex justify-between items-start mb-3">
+                        <h3 className="text-lg font-bold text-primary">{treatment.name}</h3>
+                        <Badge variant="secondary">{treatment.effectiveness}</Badge>
+                      </div>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex items-start space-x-2">
+                          <span className="text-muted-foreground font-medium min-w-[80px]">Dosage:</span>
+                          <span className="text-foreground">{treatment.dosage}</span>
+                        </div>
+                        <div className="flex items-start space-x-2">
+                          <span className="text-muted-foreground font-medium min-w-[80px]">Purpose:</span>
+                          <span className="text-foreground">{treatment.purpose}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+
+              {/* Natural Treatments */}
+              <Card className="glass-card border-secondary/30">
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-3 text-2xl">
+                    <Sun className="w-8 h-8 text-secondary animate-float" />
+                    <span className="bg-gradient-to-r from-secondary to-accent bg-clip-text text-transparent">
+                      Natural Treatments & Lifestyle
+                    </span>
+                  </CardTitle>
+                  <CardDescription className="text-lg">
+                    Evidence-based natural interventions and lifestyle modifications
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-8">
-                  {results.treatment_recommendations.map((category: any, index: number) => (
+                  {results.natural_treatments.map((category: any, index: number) => (
                     <div key={index} className="relative">
-                      <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-xl font-bold text-primary flex items-center space-x-3">
-                          <div className={`w-3 h-3 rounded-full bg-${getPriorityColor(category.priority)} animate-pulse`} />
-                          <span>{category.category}</span>
-                        </h3>
-                        <Badge variant={getPriorityColor(category.priority)} className="animate-pulse">
-                          {category.priority} Priority
-                        </Badge>
-                      </div>
+                      <h3 className="text-xl font-bold text-secondary mb-4 flex items-center space-x-2">
+                        <Heart className="w-5 h-5" />
+                        <span>{category.category}</span>
+                      </h3>
                       
                       <div className="grid gap-3">
                         {category.treatments.map((treatment: string, treatmentIndex: number) => (
-                          <div 
+                          <div
                             key={treatmentIndex} 
                             className="flex items-start space-x-4 p-4 bg-gradient-to-r from-card/30 to-primary/5 rounded-lg border border-card-border hover:scale-102 transition-transform duration-300 group"
                           >
                             <div className="w-2 h-2 rounded-full bg-primary mt-2 animate-pulse group-hover:animate-neural-pulse" />
-                            <p className="text-muted-foreground leading-relaxed flex-1">
+                            <p className="text-sm text-foreground leading-relaxed flex-1">
                               {treatment}
                             </p>
                           </div>
                         ))}
                       </div>
                       
-                      {index < results.treatment_recommendations.length - 1 && (
+                      {index < results.natural_treatments.length - 1 && (
                         <Separator className="mt-6" />
                       )}
                     </div>
                   ))}
-                </CardContent>
-              </Card>
-
-              {/* Risk Factors */}
-              <Card className="glass-card border-warning/30">
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-3 text-2xl">
-                    <AlertTriangle className="w-8 h-8 text-warning animate-float" />
-                    <span className="bg-gradient-to-r from-warning to-destructive bg-clip-text text-transparent">
-                      Risk Factor Analysis
-                    </span>
-                  </CardTitle>
-                  <CardDescription className="text-lg">
-                    Identified risk factors and modification opportunities
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid md:grid-cols-2 gap-6">
-                    {results.risk_factors.map((factor: any, index: number) => (
-                      <div key={index} className="p-6 bg-gradient-to-br from-card/40 to-warning/5 rounded-xl border border-card-border">
-                        <div className="flex justify-between items-center mb-3">
-                          <h4 className="font-semibold text-lg text-warning">
-                            {factor.factor}
-                          </h4>
-                          <div className="flex space-x-2">
-                            <Badge variant={getRiskColor(factor.risk)}>
-                              {factor.risk} Risk
-                            </Badge>
-                            {factor.modifiable && (
-                              <Badge variant="secondary">
-                                <Heart className="w-3 h-3 mr-1" />
-                                Modifiable
-                              </Badge>
-                            )}
-                          </div>
-                        </div>
-                        {factor.modifiable && (
-                          <p className="text-sm text-muted-foreground">
-                            This risk factor can be modified through lifestyle changes and medical intervention.
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
                 </CardContent>
               </Card>
 
