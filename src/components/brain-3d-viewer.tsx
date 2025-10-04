@@ -111,30 +111,26 @@ export const Brain3DViewer: React.FC<Brain3DViewerProps> = ({
       heatmap.src = heatmapImage;
     }
 
-    // Draw detected regions with 3D highlights
-    detectedRegions.forEach((region, index) => {
+    // Draw detected regions with red highlights (no labels)
+    detectedRegions.forEach((region) => {
       ctx.save();
-      ctx.strokeStyle = `hsl(${220 + index * 60}, 80%, 60%)`;
+      ctx.strokeStyle = 'rgba(255, 50, 50, 0.8)'; // Red color
+      ctx.fillStyle = 'rgba(255, 50, 50, 0.2)'; // Semi-transparent red fill
       ctx.lineWidth = 3;
-      ctx.setLineDash([5, 5]);
       
       // Add glow effect
-      ctx.shadowColor = ctx.strokeStyle;
-      ctx.shadowBlur = 10;
+      ctx.shadowColor = 'rgba(255, 50, 50, 0.8)';
+      ctx.shadowBlur = 15;
       
       const x = region.x - image.width / 2;
       const y = region.y - image.height / 2;
       
+      // Fill the region with semi-transparent red
+      ctx.fillRect(x, y, region.width, region.height);
+      
+      // Draw red border
       ctx.strokeRect(x, y, region.width, region.height);
       
-      // Add confidence label
-      ctx.fillStyle = ctx.strokeStyle;
-      ctx.font = '12px Inter, sans-serif';
-      ctx.fillText(
-        `${region.region}: ${(region.confidence * 100).toFixed(1)}%`,
-        x,
-        y - 5
-      );
       ctx.restore();
     });
 
@@ -268,28 +264,14 @@ export const Brain3DViewer: React.FC<Brain3DViewerProps> = ({
           )}
         </div>
 
-        {/* Detected Regions */}
+        {/* Areas of Concern */}
         {detectedRegions.length > 0 && (
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-primary">Detected Regions</h4>
-            <div className="grid gap-2">
-              {detectedRegions.map((region, index) => (
-                <div
-                  key={index}
-                  className="flex items-center justify-between p-3 bg-gradient-to-r from-card/30 to-primary/5 rounded-lg border border-card-border"
-                >
-                  <div className="flex items-center space-x-3">
-                    <div 
-                      className="w-3 h-3 rounded-full"
-                      style={{ backgroundColor: `hsl(${220 + index * 60}, 80%, 60%)` }}
-                    />
-                    <span className="font-medium">{region.region}</span>
-                  </div>
-                  <div className="text-sm font-bold text-primary">
-                    {(region.confidence * 100).toFixed(1)}%
-                  </div>
-                </div>
-              ))}
+          <div className="bg-gradient-to-r from-card/30 to-primary/5 rounded-lg border border-card-border p-4">
+            <div className="flex items-center space-x-3">
+              <div className="w-4 h-4 rounded-full bg-red-500/80" />
+              <span className="text-sm font-medium text-foreground">
+                Red areas indicate regions requiring attention
+              </span>
             </div>
           </div>
         )}

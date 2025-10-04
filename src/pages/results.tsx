@@ -30,127 +30,127 @@ const Results = () => {
       return;
     }
 
-    // Enhanced clinical data with accurate metrics
+    // Patient-friendly analysis results
     const mockResults = {
       file_id: resultId,
-      predicted_class: "Mild Cognitive Impairment",
-      confidence: 0.924,
+      predicted_class: "Early Stage Detection",
+      confidence: 92.4,
       original_image: "/placeholder-mri.jpg",
       gradcam_image: "/placeholder-gradcam.jpg",
       analysis_time: "1.8 seconds",
       model_version: "CogniVision Neural Network v3.2",
+      
+      // Patient-friendly overview
+      overview: "Your brain scan has been carefully analyzed using advanced AI technology. The analysis shows early indicators that may be associated with memory changes. Early detection provides the best opportunity for preventive care and lifestyle adjustments.",
+      
+      // Overall risk assessment
+      severity: "Medium",
+      severity_description: "The analysis suggests moderate concern that warrants attention and preventive measures. With proper care and lifestyle changes, many people maintain quality of life.",
       
       // Model Performance Metrics
       accuracy: 96.4,
       precision: 94.7,
       recall: 92.8,
       f1_score: 93.7,
-      specificity: 97.1,
-      auc_score: 0.954,
       
-      // Affected Brain Regions - Where Alzheimer's is Located
-      affected_regions: [
-        { 
-          region: "Hippocampus", 
-          severity: "High", 
-          description: "Significant atrophy detected - Primary memory formation center",
-          x: 180, y: 120, score: 0.97
+      // Affected areas for visualization (coordinates only, no labels)
+      affected_areas: [
+        { x: 180, y: 120, score: 0.97 },
+        { x: 280, y: 180, score: 0.89 },
+        { x: 220, y: 80, score: 0.76 },
+        { x: 260, y: 140, score: 0.68 }
+      ],
+      
+      // Preventive Recommendations
+      preventive_recommendations: [
+        {
+          title: "Stay Physically Active",
+          description: "Regular exercise improves blood flow to the brain and supports overall brain health. Aim for 30 minutes of moderate activity like walking, swimming, or dancing at least 5 days a week.",
+          icon: "activity"
         },
-        { 
-          region: "Temporal Cortex", 
-          severity: "Medium-High", 
-          description: "Moderate degeneration - Affects language and auditory processing",
-          x: 280, y: 180, score: 0.89
+        {
+          title: "Eat a Brain-Healthy Diet",
+          description: "Focus on colorful fruits and vegetables, fish rich in omega-3s, whole grains, and healthy fats like olive oil. Limit processed foods, sugar, and saturated fats.",
+          icon: "heart"
         },
-        { 
-          region: "Frontal Lobe", 
-          severity: "Medium", 
-          description: "Mild changes - May impact decision making and behavior",
-          x: 220, y: 80, score: 0.76
+        {
+          title: "Keep Your Mind Active",
+          description: "Challenge your brain daily with puzzles, reading, learning new skills, or engaging hobbies. Social activities and conversations are also excellent brain exercises.",
+          icon: "brain"
         },
-        { 
-          region: "Parietal Lobe", 
-          severity: "Mild", 
-          description: "Early stage changes - Spatial awareness may be affected",
-          x: 260, y: 140, score: 0.68
+        {
+          title: "Prioritize Quality Sleep",
+          description: "Aim for 7-9 hours of uninterrupted sleep each night. Good sleep helps your brain clear out toxins and consolidate memories. Maintain a consistent sleep schedule.",
+          icon: "moon"
+        },
+        {
+          title: "Schedule Regular Check-ups",
+          description: "Work closely with your healthcare provider to monitor your condition and adjust your care plan as needed. Regular check-ups allow for early intervention if necessary.",
+          icon: "stethoscope"
+        },
+        {
+          title: "Stay Socially Connected",
+          description: "Maintain strong relationships with family and friends. Social engagement helps keep your mind sharp and provides emotional support, which is vital for brain health.",
+          icon: "users"
         }
       ],
       
       // Clinical Treatments
       clinical_treatments: [
         {
-          name: "Cholinesterase Inhibitors",
-          dosage: "Donepezil 5-10mg daily",
-          purpose: "Slows cognitive decline by increasing acetylcholine levels",
-          effectiveness: "Moderate to High"
+          name: "Memory Support Medications",
+          description: "FDA-approved medications that may help maintain thinking and memory abilities for a period of time.",
+          benefits: "Can help slow the progression of symptoms in some individuals"
         },
         {
-          name: "Memantine",
-          dosage: "5-20mg daily (gradual increase)",
-          purpose: "NMDA receptor antagonist for moderate to severe stages",
-          effectiveness: "Moderate"
+          name: "Cognitive Therapy",
+          description: "Working with specialists to develop strategies for managing daily tasks and maintaining independence.",
+          benefits: "Helps maintain quality of life and daily functioning"
         },
         {
-          name: "Combination Therapy",
-          dosage: "Donepezil + Memantine",
-          purpose: "Enhanced effectiveness for moderate Alzheimer's",
-          effectiveness: "High"
-        },
-        {
-          name: "Aducanumab (Aduhelm)",
-          dosage: "Monthly infusion",
-          purpose: "Reduces amyloid plaques (FDA approved, specialist consultation required)",
-          effectiveness: "Under Clinical Review"
+          name: "Medical Monitoring",
+          description: "Regular health assessments to track changes and adjust care plans accordingly.",
+          benefits: "Ensures timely intervention and optimal care"
         }
       ],
       
       // Natural Treatments & Lifestyle
       natural_treatments: [
         {
-          category: "Diet & Nutrition",
+          category: "Nutrition",
           treatments: [
-            "Mediterranean Diet - Rich in omega-3, antioxidants, and healthy fats",
-            "Turmeric/Curcumin - Anti-inflammatory properties (500-1000mg daily)",
-            "Omega-3 Fatty Acids - DHA/EPA supplements (1000-2000mg daily)",
-            "Green Tea - EGCG compound shows neuroprotective effects",
-            "Blueberries & Dark Leafy Greens - High antioxidant content"
+            "Eat colorful vegetables and fruits daily, especially berries and leafy greens",
+            "Include fish like salmon or sardines 2-3 times per week for omega-3 fatty acids",
+            "Choose whole grains over refined carbohydrates",
+            "Use olive oil as your primary cooking oil",
+            "Stay well-hydrated with water throughout the day"
           ]
         },
         {
-          category: "Physical Exercise",
+          category: "Physical Activity",
           treatments: [
-            "Aerobic Exercise - 150 minutes weekly (walking, swimming, cycling)",
-            "Strength Training - 2-3 sessions per week",
-            "Yoga & Tai Chi - Improves balance and reduces stress",
-            "Dance - Combines physical activity with cognitive engagement"
+            "Take a brisk 30-minute walk most days of the week",
+            "Try gentle exercises like swimming, cycling, or yoga",
+            "Include balance and flexibility exercises",
+            "Consider group fitness classes for social interaction"
           ]
         },
         {
-          category: "Cognitive Activities",
+          category: "Mental Wellness",
           treatments: [
-            "Brain Training Games - Daily cognitive stimulation exercises",
-            "Learning New Skills - Languages, instruments, or crafts",
-            "Reading & Puzzles - Crosswords, sudoku, jigsaw puzzles",
-            "Social Engagement - Regular interaction with family and friends",
-            "Music Therapy - Listening to or playing music"
+            "Practice daily meditation or deep breathing for stress relief",
+            "Engage in hobbies you enjoy like gardening, painting, or music",
+            "Learn something new regularly to keep your mind active",
+            "Limit alcohol and avoid smoking"
           ]
         },
         {
-          category: "Sleep & Stress Management",
+          category: "Social Connection",
           treatments: [
-            "Quality Sleep - 7-9 hours nightly (critical for brain health)",
-            "Meditation - 10-20 minutes daily reduces stress hormones",
-            "Mindfulness Practice - Present-moment awareness exercises",
-            "Stress Reduction - Avoid chronic stress, practice relaxation techniques"
-          ]
-        },
-        {
-          category: "Supplements",
-          treatments: [
-            "Vitamin E - 400-800 IU daily (antioxidant support)",
-            "B Vitamins - B6, B12, Folate (supports brain metabolism)",
-            "Ginkgo Biloba - May improve blood flow to brain (consult doctor)",
-            "Coenzyme Q10 - Cellular energy and antioxidant support"
+            "Join community groups or clubs based on your interests",
+            "Volunteer for causes you care about",
+            "Maintain regular contact with family and friends",
+            "Participate in group activities like book clubs or classes"
           ]
         }
       ]
@@ -182,91 +182,115 @@ const Results = () => {
               CogniVision Analysis Report
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Comprehensive AI-powered neuroimaging analysis with clinical-grade accuracy and evidence-based treatment pathways
+              Your personalized brain health analysis and preventive care recommendations
             </p>
             <div className="flex justify-center mt-6">
               <Badge className="px-4 py-2 bg-gradient-to-r from-primary/20 to-secondary/20 border border-primary/30 text-primary font-semibold">
                 <Shield className="w-4 h-4 mr-2" />
-                FDA-Compliant AI Analysis
+                AI-Powered Analysis
               </Badge>
             </div>
           </div>
 
           {results && (
             <div className="grid gap-8">
-              {/* Main Analysis Card */}
+              {/* Overview and Risk Assessment */}
               <Card className="glass-card border-primary/30">
                 <CardHeader className="text-center">
-                  <CardTitle className="flex items-center justify-center space-x-3 text-3xl">
+                  <CardTitle className="flex items-center justify-center space-x-3 text-3xl mb-4">
                     <CheckCircle className="w-10 h-10 text-success animate-pulse" />
                     <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                      AI Analysis Complete
+                      Analysis Complete
                     </span>
                   </CardTitle>
-                  <CardDescription className="text-lg mt-2">
-                    {results.predicted_class}
-                  </CardDescription>
                 </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Overview */}
+                  <div className="text-center space-y-4">
+                    <p className="text-lg text-foreground leading-relaxed max-w-3xl mx-auto">
+                      {results.overview}
+                    </p>
+                  </div>
+
+                  {/* Risk Assessment */}
+                  <div className="bg-gradient-to-br from-card/40 to-primary/5 rounded-xl p-6 border border-card-border">
+                    <div className="text-center space-y-4">
+                      <h3 className="text-xl font-bold text-primary">Overall Risk Level</h3>
+                      <div className="flex items-center justify-center space-x-4">
+                        <Badge 
+                          variant={results.severity === "High" ? "destructive" : results.severity === "Medium" ? "default" : "secondary"}
+                          className="text-2xl px-6 py-3"
+                        >
+                          {results.severity} Risk
+                        </Badge>
+                        <div className="text-3xl font-bold text-primary">
+                          {results.confidence}% Confidence
+                        </div>
+                      </div>
+                      <p className="text-base text-muted-foreground max-w-2xl mx-auto">
+                        {results.severity_description}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
               </Card>
 
-              {/* Interactive Brain Viewer */}
+              {/* Brain Scan Visualization */}
               <Card className="glass-card border-accent/30">
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-3 text-2xl">
                     <Brain className="w-8 h-8 text-accent" />
                     <span className="bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent">
-                      Interactive Brain Analysis
+                      Brain Scan Analysis
                     </span>
                   </CardTitle>
                   <CardDescription className="text-base">
-                    Drag: Rotate • Shift+Drag: Pan • Scroll: Zoom
+                    Areas requiring attention are highlighted in red • Drag to rotate • Scroll to zoom
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Brain3DViewer
                     originalImage={results.original_image}
                     heatmapImage={results.gradcam_image}
-                    detectedRegions={results.affected_regions.map((region: any) => ({
-                      x: region.x,
-                      y: region.y,
+                    detectedRegions={results.affected_areas.map((area: any) => ({
+                      x: area.x,
+                      y: area.y,
                       width: 50,
                       height: 50,
-                      confidence: region.score,
-                      region: region.region
+                      confidence: area.score,
+                      region: ""
                     }))}
                     className="animate-fade-in"
                   />
                 </CardContent>
               </Card>
 
-              {/* Performance Metrics */}
-              <Card className="glass-card border-secondary/30 transform-3d hover:rotate-y-2 transition-all duration-700 group">
-                <div className="absolute inset-0 bg-gradient-to-br from-secondary/5 via-accent/5 to-primary/5 animate-morphing-glow opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              {/* Analysis Accuracy Metrics */}
+              <Card className="glass-card border-secondary/30">
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-3 text-2xl">
-                    <BarChart3 className="w-8 h-8 text-secondary animate-float" />
+                    <BarChart3 className="w-8 h-8 text-secondary" />
                     <span className="bg-gradient-to-r from-secondary to-accent bg-clip-text text-transparent">
-                      Model Performance Metrics
+                      Analysis Accuracy
                     </span>
                   </CardTitle>
                   <CardDescription className="text-lg">
-                    Clinical-grade accuracy validated on 50,000+ neuroimaging datasets
+                    Our AI has been validated on thousands of brain scans for reliable results
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                     {[
-                      { label: 'Accuracy', value: results.accuracy, icon: Target, color: 'primary' },
-                      { label: 'Precision', value: results.precision, icon: Zap, color: 'secondary' },
-                      { label: 'Recall', value: results.recall, icon: Activity, color: 'accent' },
-                      { label: 'F1-Score', value: results.f1_score, icon: Award, color: 'primary' }
-                    ].map((metric, index) => (
-                      <div key={metric.label} className="text-center p-6 bg-gradient-to-br from-card/40 to-primary/5 rounded-xl border border-card-border hover:scale-105 transition-transform duration-300 group">
+                      { label: 'Accuracy', value: results.accuracy, icon: Target },
+                      { label: 'Precision', value: results.precision, icon: Zap },
+                      { label: 'Recall', value: results.recall, icon: Activity },
+                      { label: 'F1-Score', value: results.f1_score, icon: Award }
+                    ].map((metric) => (
+                      <div key={metric.label} className="text-center p-6 bg-gradient-to-br from-card/40 to-primary/5 rounded-xl border border-card-border hover:scale-105 transition-transform duration-300">
                         <div className="relative mb-4">
-                          <metric.icon className={`w-8 h-8 mx-auto text-${metric.color} animate-neural-pulse`} />
-                          <div className={`absolute inset-0 bg-${metric.color}/20 blur-lg rounded-full animate-pulse opacity-0 group-hover:opacity-100 transition-opacity`} />
+                          <metric.icon className="w-8 h-8 mx-auto text-primary" />
                         </div>
-                        <div className={`text-2xl font-bold text-${metric.color} mb-2`}>
+                        <div className="text-2xl font-bold text-primary mb-2">
                           {metric.value.toFixed(1)}%
                         </div>
                         <div className="text-sm font-medium text-muted-foreground">
@@ -279,126 +303,105 @@ const Results = () => {
                 </CardContent>
               </Card>
 
-              {/* Affected Brain Regions */}
+              {/* Preventive Recommendations */}
               <Card className="glass-card border-accent/30">
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-3 text-2xl">
-                    <Brain className="w-8 h-8 text-accent" />
+                    <Heart className="w-8 h-8 text-accent" />
                     <span className="bg-gradient-to-r from-accent to-primary bg-clip-text text-transparent">
-                      Affected Brain Regions
+                      Your Preventive Care Plan
                     </span>
                   </CardTitle>
                   <CardDescription className="text-lg">
-                    Alzheimer's disease location and severity analysis
+                    Simple, actionable steps you can take today to support your brain health
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4">
-                    {results.affected_regions.map((region: any, index: number) => {
-                      const colors = ['hsl(var(--primary))', 'hsl(var(--secondary))', 'hsl(var(--accent))', 'hsl(var(--chart-2))'];
-                      const regionColor = colors[index % colors.length];
-                      
-                      return (
-                        <div 
-                          key={index} 
-                          className="flex items-center justify-between p-6 bg-gradient-to-r from-card/40 to-card/20 rounded-xl border border-card-border hover:scale-[1.02] transition-transform duration-300"
-                        >
-                          <div className="flex items-center space-x-4 flex-1">
-                            <div 
-                              className="w-3 h-3 rounded-full animate-pulse" 
-                              style={{ backgroundColor: regionColor }}
-                            />
-                            <div className="flex-1">
-                              <h4 className="font-semibold text-lg text-foreground">
-                                {region.region}
-                              </h4>
-                              <p className="text-sm text-muted-foreground mt-1">
-                                {region.description}
-                              </p>
-                            </div>
+                  <div className="grid md:grid-cols-2 gap-6">
+                    {results.preventive_recommendations.map((rec: any, index: number) => (
+                      <div 
+                        key={index} 
+                        className="p-6 bg-gradient-to-br from-card/40 to-primary/5 rounded-xl border border-card-border hover:scale-[1.02] transition-transform duration-300"
+                      >
+                        <div className="flex items-start space-x-4">
+                          <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                            <Heart className="w-6 h-6 text-primary" />
                           </div>
-                          <div className="text-right ml-4">
-                            <div className="text-2xl font-bold" style={{ color: regionColor }}>
-                              {(region.score * 100).toFixed(1)}%
-                            </div>
-                            <Badge 
-                              variant={region.severity.includes('High') ? 'destructive' : 'outline'}
-                              className="mt-2"
-                            >
-                              {region.severity}
-                            </Badge>
+                          <div className="flex-1">
+                            <h4 className="font-bold text-lg text-foreground mb-2">
+                              {rec.title}
+                            </h4>
+                            <p className="text-sm text-muted-foreground leading-relaxed">
+                              {rec.description}
+                            </p>
                           </div>
                         </div>
-                      );
-                    })}
+                      </div>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Clinical Treatments */}
+              {/* Medical Options */}
               <Card className="glass-card border-primary/30">
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-3 text-2xl">
-                    <Stethoscope className="w-8 h-8 text-primary animate-float" />
+                    <Stethoscope className="w-8 h-8 text-primary" />
                     <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                      Clinical Treatments
+                      Medical Care Options
                     </span>
                   </CardTitle>
                   <CardDescription className="text-lg">
-                    FDA-approved medications and medical interventions
+                    Discuss these options with your healthcare provider
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   {results.clinical_treatments.map((treatment: any, index: number) => (
                     <div key={index} className="p-6 bg-gradient-to-br from-card/40 to-primary/5 rounded-xl border border-card-border">
-                      <div className="flex justify-between items-start mb-3">
-                        <h3 className="text-lg font-bold text-primary">{treatment.name}</h3>
-                        <Badge variant="secondary">{treatment.effectiveness}</Badge>
-                      </div>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex items-start space-x-2">
-                          <span className="text-muted-foreground font-medium min-w-[80px]">Dosage:</span>
-                          <span className="text-foreground">{treatment.dosage}</span>
-                        </div>
-                        <div className="flex items-start space-x-2">
-                          <span className="text-muted-foreground font-medium min-w-[80px]">Purpose:</span>
-                          <span className="text-foreground">{treatment.purpose}</span>
-                        </div>
+                      <h3 className="text-lg font-bold text-primary mb-3">{treatment.name}</h3>
+                      <p className="text-sm text-foreground mb-2">{treatment.description}</p>
+                      <div className="flex items-center space-x-2 text-sm">
+                        <Badge variant="secondary">Benefits:</Badge>
+                        <span className="text-muted-foreground">{treatment.benefits}</span>
                       </div>
                     </div>
                   ))}
+                  <Alert>
+                    <AlertDescription className="text-sm">
+                      These are general options. Always consult with your doctor to determine the best treatment plan for your specific situation.
+                    </AlertDescription>
+                  </Alert>
                 </CardContent>
               </Card>
 
-              {/* Natural Treatments */}
+              {/* Lifestyle Guidance */}
               <Card className="glass-card border-secondary/30">
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-3 text-2xl">
-                    <Sun className="w-8 h-8 text-secondary animate-float" />
+                    <Sun className="w-8 h-8 text-secondary" />
                     <span className="bg-gradient-to-r from-secondary to-accent bg-clip-text text-transparent">
-                      Natural Treatments & Lifestyle
+                      Daily Lifestyle Guidance
                     </span>
                   </CardTitle>
                   <CardDescription className="text-lg">
-                    Evidence-based natural interventions and lifestyle modifications
+                    Simple habits that can make a meaningful difference
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-8">
                   {results.natural_treatments.map((category: any, index: number) => (
                     <div key={index} className="relative">
-                      <h3 className="text-xl font-bold text-secondary mb-4 flex items-center space-x-2">
-                        <Heart className="w-5 h-5" />
-                        <span>{category.category}</span>
+                      <h3 className="text-xl font-bold text-secondary mb-4">
+                        {category.category}
                       </h3>
                       
                       <div className="grid gap-3">
                         {category.treatments.map((treatment: string, treatmentIndex: number) => (
                           <div
                             key={treatmentIndex} 
-                            className="flex items-start space-x-4 p-4 bg-gradient-to-r from-card/30 to-primary/5 rounded-lg border border-card-border hover:scale-102 transition-transform duration-300 group"
+                            className="flex items-start space-x-3 p-4 bg-gradient-to-r from-card/30 to-primary/5 rounded-lg border border-card-border"
                           >
-                            <div className="w-2 h-2 rounded-full bg-primary mt-2 animate-pulse group-hover:animate-neural-pulse" />
-                            <p className="text-sm text-foreground leading-relaxed flex-1">
+                            <div className="w-2 h-2 rounded-full bg-secondary mt-2 flex-shrink-0" />
+                            <p className="text-sm text-foreground leading-relaxed">
                               {treatment}
                             </p>
                           </div>
@@ -427,13 +430,13 @@ const Results = () => {
                   </Link>
                 </Button>
                 <Button 
-                  variant="neural" 
+                  variant="default" 
                   size="lg"
-                  className="hover:scale-105 transition-transform duration-300 shadow-2xl shadow-primary/30"
+                  className="hover:scale-105 transition-transform duration-300"
                   onClick={() => window.print()}
                 >
                   <Download className="w-5 h-5 mr-2" />
-                  Export Clinical Report
+                  Download Report
                 </Button>
               </div>
             </div>
