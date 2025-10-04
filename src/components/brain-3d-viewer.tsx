@@ -1,8 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { RotateCcw, ZoomIn, ZoomOut, Move, Eye, EyeOff } from 'lucide-react';
+import { RotateCcw, ZoomIn, Move, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface Brain3DViewerProps {
   originalImage: string;
@@ -181,101 +180,172 @@ export const Brain3DViewer: React.FC<Brain3DViewerProps> = ({
   };
 
   return (
-    <Card className={`glass-card ${className}`}>
-      <CardHeader className="pb-4">
-        <CardTitle className="flex items-center justify-between">
-          <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+    <div className={`glass-card p-6 space-y-6 ${className}`}>
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="space-y-1">
+          <h3 className="text-2xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
             3D Brain Analysis
-          </span>
-          <div className="flex items-center space-x-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowHeatmap(!showHeatmap)}
-              className="hover:bg-primary/20"
-            >
-              {showHeatmap ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={resetView}
-              className="hover:bg-primary/20"
-            >
-              <RotateCcw className="w-4 h-4" />
-            </Button>
-          </div>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {/* 3D Canvas */}
-        <div className="relative bg-gradient-to-br from-card/50 to-primary/5 rounded-xl p-4 border border-card-border">
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            Areas requiring attention are highlighted in red • Drag to rotate • Scroll to zoom
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setShowHeatmap(!showHeatmap)}
+            className="hover:bg-primary/20 hover:text-primary transition-all duration-300 group"
+            title={showHeatmap ? "Hide heatmap" : "Show heatmap"}
+          >
+            {showHeatmap ? (
+              <Eye className="w-5 h-5 group-hover:scale-110 transition-transform" />
+            ) : (
+              <EyeOff className="w-5 h-5 group-hover:scale-110 transition-transform" />
+            )}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={resetView}
+            className="hover:bg-secondary/20 hover:text-secondary transition-all duration-300 group"
+            title="Reset view"
+          >
+            <RotateCcw className="w-5 h-5 group-hover:rotate-180 transition-transform duration-500" />
+          </Button>
+        </div>
+      </div>
+
+      {/* 3D Canvas Viewer */}
+      <div className="relative rounded-2xl overflow-hidden border border-primary/20 bg-gradient-to-br from-card/50 via-primary/5 to-secondary/5 shadow-xl">
+        {/* Animated background glow */}
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 animate-pulse-glow pointer-events-none" />
+        
+        <div className="relative p-6">
           <canvas
             ref={canvasRef}
-            width={400}
-            height={300}
-            className="w-full h-full cursor-grab active:cursor-grabbing rounded-lg"
+            width={800}
+            height={600}
+            className="w-full h-auto rounded-xl cursor-grab active:cursor-grabbing shadow-2xl transition-all duration-300 hover:shadow-primary/20 hover:shadow-2xl"
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseUp}
             onWheel={handleWheel}
+            style={{
+              maxHeight: '600px',
+              objectFit: 'contain'
+            }}
           />
           
-          {/* Controls overlay */}
-          <div className="absolute top-4 left-4 bg-card/80 backdrop-blur-sm rounded-lg p-2 space-y-1 text-xs text-muted-foreground">
-            <div>Drag: Rotate</div>
-            <div>Shift+Drag: Pan</div>
-            <div>Scroll: Zoom</div>
-          </div>
-
-          {/* Zoom indicator */}
-          <div className="absolute bottom-4 right-4 bg-card/80 backdrop-blur-sm rounded-lg px-3 py-1 text-sm font-medium">
-            {Math.round(zoom * 100)}%
-          </div>
-        </div>
-
-        {/* Controls */}
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-primary">Zoom Level</label>
-            <Slider
-              value={[zoom]}
-              onValueChange={(value) => setZoom(value[0])}
-              min={0.5}
-              max={3}
-              step={0.1}
-              className="w-full"
-            />
-          </div>
-          
-          {heatmapImage && (
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-secondary">Heatmap Opacity</label>
-              <Slider
-                value={heatmapOpacity}
-                onValueChange={setHeatmapOpacity}
-                min={0}
-                max={1}
-                step={0.1}
-                className="w-full"
-              />
+          {/* Controls overlay - Redesigned */}
+          <div className="absolute top-8 left-8 bg-card/95 backdrop-blur-md rounded-xl px-4 py-3 border border-primary/20 shadow-lg">
+            <div className="space-y-2 text-xs font-medium">
+              <div className="flex items-center gap-2 text-primary">
+                <Move className="w-3.5 h-3.5" />
+                <span>Drag: Rotate</span>
+              </div>
+              <div className="flex items-center gap-2 text-secondary">
+                <Move className="w-3.5 h-3.5" />
+                <span>Shift+Drag: Pan</span>
+              </div>
+              <div className="flex items-center gap-2 text-accent">
+                <ZoomIn className="w-3.5 h-3.5" />
+                <span>Scroll: Zoom</span>
+              </div>
             </div>
-          )}
-        </div>
+          </div>
 
-        {/* Areas of Concern */}
-        {detectedRegions.length > 0 && (
-          <div className="bg-gradient-to-r from-card/30 to-primary/5 rounded-lg border border-card-border p-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-4 h-4 rounded-full bg-red-500/80" />
-              <span className="text-sm font-medium text-foreground">
-                Red areas indicate regions requiring attention
+          {/* Zoom indicator - Redesigned */}
+          <div className="absolute bottom-8 right-8 bg-gradient-to-r from-primary/90 to-secondary/90 backdrop-blur-md rounded-xl px-4 py-2 border border-primary/30 shadow-lg">
+            <div className="text-lg font-bold text-primary-foreground flex items-center gap-2">
+              <ZoomIn className="w-4 h-4" />
+              {Math.round(zoom * 100)}%
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Enhanced Controls */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Zoom Control */}
+        <div className="space-y-3 p-4 rounded-xl bg-gradient-to-br from-card/30 to-primary/5 border border-primary/10">
+          <div className="flex items-center justify-between">
+            <label className="text-sm font-semibold text-primary flex items-center gap-2">
+              <ZoomIn className="w-4 h-4" />
+              Zoom Level
+            </label>
+            <span className="text-xs font-mono bg-primary/10 px-2 py-1 rounded-md text-primary">
+              {Math.round(zoom * 100)}%
+            </span>
+          </div>
+          <Slider
+            value={[zoom]}
+            onValueChange={(value) => setZoom(value[0])}
+            min={0.5}
+            max={3}
+            step={0.1}
+            className="cursor-pointer"
+          />
+          <div className="flex justify-between text-xs text-muted-foreground">
+            <span>50%</span>
+            <span>300%</span>
+          </div>
+        </div>
+        
+        {/* Heatmap Opacity Control */}
+        {heatmapImage && (
+          <div className="space-y-3 p-4 rounded-xl bg-gradient-to-br from-card/30 to-secondary/5 border border-secondary/10">
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-semibold text-secondary flex items-center gap-2">
+                <Eye className="w-4 h-4" />
+                Heatmap Opacity
+              </label>
+              <span className="text-xs font-mono bg-secondary/10 px-2 py-1 rounded-md text-secondary">
+                {Math.round(heatmapOpacity[0] * 100)}%
               </span>
+            </div>
+            <Slider
+              value={heatmapOpacity}
+              onValueChange={setHeatmapOpacity}
+              min={0}
+              max={1}
+              step={0.1}
+              className="cursor-pointer"
+            />
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>0%</span>
+              <span>100%</span>
             </div>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+
+      {/* Areas of Concern - Enhanced */}
+      {detectedRegions.length > 0 && (
+        <div className="relative overflow-hidden rounded-xl border border-destructive/30 bg-gradient-to-r from-destructive/10 via-destructive/5 to-transparent p-5">
+          {/* Animated glow effect */}
+          <div className="absolute inset-0 bg-gradient-to-r from-destructive/20 to-transparent animate-pulse pointer-events-none" />
+          
+          <div className="relative flex items-center gap-4">
+            <div className="flex-shrink-0">
+              <div className="relative">
+                <div className="w-5 h-5 rounded-full bg-destructive/80 shadow-lg shadow-destructive/50" />
+                <div className="absolute inset-0 w-5 h-5 rounded-full bg-destructive/80 animate-ping" />
+              </div>
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-foreground mb-1">
+                Affected Regions Detected
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Red highlighted areas indicate regions requiring medical attention
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
