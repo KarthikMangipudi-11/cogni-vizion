@@ -76,14 +76,6 @@ const Results = () => {
                       </Badge>
                     </div>
                     
-                    {/* Confidence Score */}
-                    <div className="flex items-center justify-center space-x-3">
-                      <span className="text-lg text-muted-foreground">Confidence:</span>
-                      <span className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                        {results.confidence}%
-                      </span>
-                    </div>
-
                     {/* Analysis Details */}
                     <div className="grid grid-cols-2 gap-4 max-w-md mx-auto pt-4">
                       <div className="text-center p-4 rounded-xl bg-gradient-to-br from-card/40 to-primary/5 border border-card-border">
