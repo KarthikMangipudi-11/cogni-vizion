@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { ArrowLeft, Download, Brain } from 'lucide-react';
+import { ArrowLeft, Download, Brain, Activity, Dumbbell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { NeuralBackground } from '@/components/neural-background';
 import { Brain3DViewer } from '@/components/brain-3d-viewer';
@@ -24,26 +24,34 @@ const Results = () => {
       return;
     }
 
-    // Alzheimer's detection results
-    const mockResults = {
-      file_id: resultId,
-      predicted_class: "Early Stage Detection",
-      confidence: 92.4,
-      original_image: "/placeholder-mri.jpg",
-      gradcam_image: "/placeholder-gradcam.jpg",
-      analysis_time: "1.8 seconds",
-      model_version: "v3.2",
-      
-      // Affected areas for visualization (coordinates only)
-      affected_areas: [
-        { x: 180, y: 120, score: 0.97 },
-        { x: 280, y: 180, score: 0.89 },
-        { x: 220, y: 80, score: 0.76 },
-        { x: 260, y: 140, score: 0.68 }
-      ]
-    };
+    // Clear previous results first
+    setResults(null);
 
-    setResults(mockResults);
+    // Simulate API call with timeout to ensure fresh data
+    const timer = setTimeout(() => {
+      const mockResults = {
+        file_id: resultId,
+        predicted_class: "Early Stage Detection",
+        confidence: 92.4,
+        original_image: "/placeholder-mri.jpg",
+        gradcam_image: "/placeholder-gradcam.jpg",
+        analysis_time: "1.8 seconds",
+        model_version: "v3.2",
+        timestamp: Date.now(), // Add timestamp for uniqueness
+        
+        // Affected areas for visualization (coordinates only)
+        affected_areas: [
+          { x: 180, y: 120, score: 0.97 },
+          { x: 280, y: 180, score: 0.89 },
+          { x: 220, y: 80, score: 0.76 },
+          { x: 260, y: 140, score: 0.68 }
+        ]
+      };
+
+      setResults(mockResults);
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, [searchParams]);
 
 
@@ -105,6 +113,71 @@ const Results = () => {
                 }))}
                 className="animate-fade-in"
               />
+
+              {/* Clinical Treatments Section */}
+              <div className="grid md:grid-cols-2 gap-6 mt-8">
+                <Card className="glass-card border-primary/30">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-3 text-primary">
+                      <Dumbbell className="w-6 h-6" />
+                      Physical Activities
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-3">
+                      <div className="p-4 rounded-lg bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20">
+                        <h4 className="font-semibold text-primary mb-2">Aerobic Exercise</h4>
+                        <p className="text-sm text-muted-foreground">
+                          30 minutes of walking, swimming, or cycling daily to improve blood flow to the brain
+                        </p>
+                      </div>
+                      <div className="p-4 rounded-lg bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20">
+                        <h4 className="font-semibold text-primary mb-2">Strength Training</h4>
+                        <p className="text-sm text-muted-foreground">
+                          Light resistance exercises 2-3 times per week to maintain muscle mass and cognitive function
+                        </p>
+                      </div>
+                      <div className="p-4 rounded-lg bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20">
+                        <h4 className="font-semibold text-primary mb-2">Balance & Coordination</h4>
+                        <p className="text-sm text-muted-foreground">
+                          Yoga, Tai Chi, or simple balance exercises to prevent falls and improve stability
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="glass-card border-secondary/30">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-3 text-secondary">
+                      <Activity className="w-6 h-6" />
+                      Mental Activities
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-3">
+                      <div className="p-4 rounded-lg bg-gradient-to-br from-secondary/5 to-secondary/10 border border-secondary/20">
+                        <h4 className="font-semibold text-secondary mb-2">Cognitive Training</h4>
+                        <p className="text-sm text-muted-foreground">
+                          Puzzles, memory games, and brain training apps to stimulate neural pathways
+                        </p>
+                      </div>
+                      <div className="p-4 rounded-lg bg-gradient-to-br from-secondary/5 to-secondary/10 border border-secondary/20">
+                        <h4 className="font-semibold text-secondary mb-2">Social Engagement</h4>
+                        <p className="text-sm text-muted-foreground">
+                          Regular social interactions, group activities, and community involvement
+                        </p>
+                      </div>
+                      <div className="p-4 rounded-lg bg-gradient-to-br from-secondary/5 to-secondary/10 border border-secondary/20">
+                        <h4 className="font-semibold text-secondary mb-2">Learning & Creativity</h4>
+                        <p className="text-sm text-muted-foreground">
+                          Learning new skills, reading, music, art, or language studies to keep the mind active
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
 
               {/* Action Buttons */}
               <div className="flex justify-center space-x-6 pt-8">
