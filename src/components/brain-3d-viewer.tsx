@@ -67,12 +67,16 @@ export const Brain3DViewer: React.FC<Brain3DViewerProps> = ({
       ctx.scale(scale, scale);
       ctx.translate(-width / 2 + panOffset.x, -height / 2 + panOffset.y);
 
-      // Draw MRI base
+      // Draw MRI base with enhanced clarity
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(mriImg, 0, 0, width, height);
 
-      // Draw heatmap overlay if enabled
+      // Draw heatmap overlay if enabled with high quality
       if (showHeatmap && heatmapImg && heatmapImg.complete) {
         ctx.globalAlpha = heatmapOpacity / 100;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(heatmapImg, 0, 0, width, height);
         ctx.globalAlpha = 1;
       }
@@ -174,8 +178,8 @@ export const Brain3DViewer: React.FC<Brain3DViewerProps> = ({
         <div className="relative rounded-2xl overflow-hidden border border-primary/20 bg-gradient-to-br from-background via-background to-primary/5">
           <canvas
             ref={canvasRef}
-            width={800}
-            height={800}
+            width={1200}
+            height={1200}
             className="w-full h-auto cursor-move"
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}

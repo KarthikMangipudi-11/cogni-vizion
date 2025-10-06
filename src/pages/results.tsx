@@ -27,31 +27,19 @@ const Results = () => {
     // Clear previous results first
     setResults(null);
 
-    // Simulate API call with timeout to ensure fresh data
-    const timer = setTimeout(() => {
-      const mockResults = {
-        file_id: resultId,
-        predicted_class: "Early Stage Detection",
-        confidence: 92.4,
-        original_image: "/placeholder-mri.jpg",
-        gradcam_image: "/placeholder-gradcam.jpg",
-        analysis_time: "1.8 seconds",
-        model_version: "v3.2",
-        timestamp: Date.now(), // Add timestamp for uniqueness
-        
-        // Affected areas for visualization (coordinates only)
-        affected_areas: [
-          { x: 180, y: 120, score: 0.97 },
-          { x: 280, y: 180, score: 0.89 },
-          { x: 220, y: 80, score: 0.76 },
-          { x: 260, y: 140, score: 0.68 }
-        ]
-      };
-
-      setResults(mockResults);
-    }, 100);
-
-    return () => clearTimeout(timer);
+    // Get real analysis results from sessionStorage
+    const storedResults = sessionStorage.getItem('analysisResults');
+    if (storedResults) {
+      try {
+        const parsedResults = JSON.parse(storedResults);
+        setResults(parsedResults);
+      } catch (err) {
+        console.error('Error parsing stored results:', err);
+        setError('Error loading analysis results');
+      }
+    } else {
+      setError('No analysis data found');
+    }
   }, [searchParams]);
 
 
@@ -83,6 +71,38 @@ const Results = () => {
                         {results.predicted_class}
                       </Badge>
                     </div>
+                    
+                    {/* Confidence Score */}
+                    <div className="text-center">
+                      <div className="text-6xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
+                        {results.confidence?.toFixed(1)}%
+                      </div>
+                      <div className="text-sm text-muted-foreground mt-2">Confidence Score</div>
+                    </div>
+
+                    {/* Model Performance Metrics */}
+                    {(results.precision || results.recall || results.f1_score) && (
+                      <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto pt-4">
+                        {results.precision && (
+                          <div className="text-center p-4 rounded-xl bg-gradient-to-br from-card/40 to-primary/5 border border-card-border">
+                            <div className="text-3xl font-bold text-primary">{(results.precision * 100).toFixed(1)}%</div>
+                            <div className="text-sm text-muted-foreground mt-1">Precision</div>
+                          </div>
+                        )}
+                        {results.recall && (
+                          <div className="text-center p-4 rounded-xl bg-gradient-to-br from-card/40 to-secondary/5 border border-card-border">
+                            <div className="text-3xl font-bold text-secondary">{(results.recall * 100).toFixed(1)}%</div>
+                            <div className="text-sm text-muted-foreground mt-1">Recall</div>
+                          </div>
+                        )}
+                        {results.f1_score && (
+                          <div className="text-center p-4 rounded-xl bg-gradient-to-br from-card/40 to-accent/5 border border-card-border">
+                            <div className="text-3xl font-bold text-accent">{(results.f1_score * 100).toFixed(1)}%</div>
+                            <div className="text-sm text-muted-foreground mt-1">F1 Score</div>
+                          </div>
+                        )}
+                      </div>
+                    )}
                     
                     {/* Analysis Details */}
                     <div className="grid grid-cols-2 gap-4 max-w-md mx-auto pt-4">

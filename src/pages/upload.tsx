@@ -177,7 +177,8 @@ export const UploadPage: React.FC = () => {
             const response = JSON.parse(xhr.responseText);
             
             if (xhr.status >= 200 && xhr.status < 300) {
-              // Store full prediction results
+              // Store full prediction results in sessionStorage for results page
+              sessionStorage.setItem('analysisResults', JSON.stringify(response));
               setPredictionResult(response);
               setResultId(response.file_id);
               setProgress(100);
