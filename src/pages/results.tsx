@@ -48,7 +48,7 @@ const Results = () => {
       <NeuralBackground />
       
       <div className="relative z-20 container mx-auto px-6 py-8">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="text-center mb-12">
             <div className="relative inline-block mb-6">
@@ -58,6 +58,22 @@ const Results = () => {
               Alzheimer's Disease Analysis
             </h1>
           </div>
+
+          {error && (
+            <Card className="glass-card border-destructive/30 mb-8">
+              <CardContent className="pt-8">
+                <div className="text-center space-y-4">
+                  <p className="text-destructive font-medium">{error}</p>
+                  <Button asChild variant="outline">
+                    <Link to="/upload">
+                      <ArrowLeft className="w-5 h-5 mr-2" />
+                      Back to Upload
+                    </Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {results && (
             <div className="grid gap-8">
@@ -123,14 +139,14 @@ const Results = () => {
               <Brain3DViewer
                 originalImage={results.original_image}
                 heatmapImage={results.gradcam_image}
-                detectedRegions={results.affected_areas.map((area: any) => ({
+                detectedRegions={results.affected_areas?.map((area: any) => ({
                   x: area.x,
                   y: area.y,
                   width: 50,
                   height: 50,
                   confidence: area.score,
                   region: ""
-                }))}
+                })) || []}
                 className="animate-fade-in"
               />
 

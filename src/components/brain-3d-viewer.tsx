@@ -67,16 +67,14 @@ export const Brain3DViewer: React.FC<Brain3DViewerProps> = ({
       ctx.scale(scale, scale);
       ctx.translate(-width / 2 + panOffset.x, -height / 2 + panOffset.y);
 
-      // Draw MRI base with enhanced clarity
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
+      // Draw MRI base with maximum clarity
+      ctx.imageSmoothingEnabled = false; // Disable smoothing for crisp pixels
       ctx.drawImage(mriImg, 0, 0, width, height);
 
-      // Draw heatmap overlay if enabled with high quality
+      // Draw heatmap overlay if enabled with optimal quality
       if (showHeatmap && heatmapImg && heatmapImg.complete) {
         ctx.globalAlpha = heatmapOpacity / 100;
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
+        ctx.imageSmoothingEnabled = false; // Crisp heatmap overlay
         ctx.drawImage(heatmapImg, 0, 0, width, height);
         ctx.globalAlpha = 1;
       }
@@ -173,13 +171,13 @@ export const Brain3DViewer: React.FC<Brain3DViewerProps> = ({
         </p>
       </div>
 
-      <div className="grid lg:grid-cols-[1fr_380px] gap-6">
-        {/* Main Canvas Area */}
-        <div className="relative rounded-2xl overflow-hidden border border-primary/20 bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="grid lg:grid-cols-[1.2fr_400px] gap-6">
+        {/* Main Canvas Area - Larger and more prominent */}
+        <div className="relative rounded-2xl overflow-hidden border-2 border-primary/30 bg-gradient-to-br from-background via-background to-primary/5 shadow-2xl">
           <canvas
             ref={canvasRef}
-            width={1200}
-            height={1200}
+            width={1400}
+            height={1400}
             className="w-full h-auto cursor-move"
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
