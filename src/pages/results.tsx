@@ -79,76 +79,68 @@ const Results = () => {
                 <div className="grid md:grid-cols-2 gap-8">
                   {/* Original MRI */}
                   <div className="space-y-4">
-                    <h2 className="text-2xl font-bold text-center">Original MRI</h2>
-                    <div className="relative rounded-xl overflow-hidden border-2 border-card-border shadow-xl">
+                    <h2 className="text-3xl font-bold text-center">Original MRI</h2>
+                    <div className="relative rounded-xl overflow-hidden border-2 border-card-border shadow-2xl bg-black/20">
                       <img 
                         src={results.original_image} 
                         alt="Original MRI" 
-                        className="w-full h-auto"
+                        className="w-full h-auto object-contain"
+                        style={{ minHeight: '400px' }}
                       />
                     </div>
                   </div>
 
                   {/* Analyzed MRI with Red Highlights */}
                   <div className="space-y-4">
-                    <h2 className="text-2xl font-bold text-center">Analyzed MRI</h2>
-                    <div className="relative rounded-xl overflow-hidden border-2 border-primary/50 shadow-xl">
+                    <h2 className="text-3xl font-bold text-center">Analyzed MRI</h2>
+                    <div className="relative rounded-xl overflow-hidden border-2 border-destructive/50 shadow-2xl bg-black/20">
                       <img 
                         src={results.original_image} 
                         alt="Base MRI" 
-                        className="w-full h-auto"
+                        className="w-full h-auto object-contain"
+                        style={{ minHeight: '400px' }}
                       />
                       {results.gradcam_image && (
                         <img 
                           src={results.gradcam_image} 
                           alt="Heatmap Overlay" 
-                          className="absolute inset-0 w-full h-full opacity-60 mix-blend-multiply"
+                          className="absolute inset-0 w-full h-full opacity-60 mix-blend-multiply object-contain"
                           style={{ filter: 'hue-rotate(0deg) saturate(2)' }}
                         />
                       )}
-                      <div className="absolute top-4 right-4 bg-destructive/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold text-white">
+                      <div className="absolute top-4 right-4 bg-destructive/90 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-semibold text-white">
                         Affected Areas
                       </div>
                     </div>
                   </div>
                 </div>
-              </Card>
 
-              {/* Model Performance Metrics */}
-              <Card className="glass-card p-8">
-                <h2 className="text-3xl font-bold text-center mb-8">Model Performance</h2>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                  <div className="text-center p-6 rounded-xl bg-gradient-to-br from-primary/10 to-primary/20 border-2 border-primary/30">
-                    <div className="text-4xl font-bold text-primary mb-2">
-                      {(results.confidence * 100).toFixed(1)}%
-                    </div>
-                    <div className="text-sm text-muted-foreground font-semibold">Confidence</div>
-                  </div>
-                  
+                {/* Metrics Below Images */}
+                <div className="mt-8 flex flex-wrap justify-center gap-6">
                   {results.precision && (
-                    <div className="text-center p-6 rounded-xl bg-gradient-to-br from-secondary/10 to-secondary/20 border-2 border-secondary/30">
-                      <div className="text-4xl font-bold text-secondary mb-2">
+                    <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-primary/10 to-primary/20 border border-primary/30">
+                      <div className="text-2xl font-bold text-primary">
                         {(results.precision * 100).toFixed(1)}%
                       </div>
-                      <div className="text-sm text-muted-foreground font-semibold">Precision</div>
+                      <div className="text-xs text-muted-foreground font-semibold">Precision</div>
                     </div>
                   )}
                   
                   {results.recall && (
-                    <div className="text-center p-6 rounded-xl bg-gradient-to-br from-accent/10 to-accent/20 border-2 border-accent/30">
-                      <div className="text-4xl font-bold text-accent mb-2">
+                    <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-secondary/10 to-secondary/20 border border-secondary/30">
+                      <div className="text-2xl font-bold text-secondary">
                         {(results.recall * 100).toFixed(1)}%
                       </div>
-                      <div className="text-sm text-muted-foreground font-semibold">Recall</div>
+                      <div className="text-xs text-muted-foreground font-semibold">Recall</div>
                     </div>
                   )}
                   
                   {results.f1_score && (
-                    <div className="text-center p-6 rounded-xl bg-gradient-to-br from-primary/10 to-accent/20 border-2 border-primary/30">
-                      <div className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
+                    <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-accent/10 to-accent/20 border border-accent/30">
+                      <div className="text-2xl font-bold text-accent">
                         {(results.f1_score * 100).toFixed(1)}%
                       </div>
-                      <div className="text-sm text-muted-foreground font-semibold">F1-Score</div>
+                      <div className="text-xs text-muted-foreground font-semibold">F1-Score</div>
                     </div>
                   )}
                 </div>
