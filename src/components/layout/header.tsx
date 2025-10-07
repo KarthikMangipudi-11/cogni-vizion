@@ -1,12 +1,19 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Brain, Upload, BarChart3, Info } from 'lucide-react';
+import { Brain, Upload, Moon, Sun, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export const Header: React.FC = () => {
   const location = useLocation();
+  const [theme, setTheme] = React.useState<'light' | 'dark'>('dark');
 
   const isActive = (path: string) => location.pathname === path;
+
+  const toggleTheme = () => {
+    const newTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(newTheme);
+    document.documentElement.classList.toggle('dark');
+  };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 glass-card border-b border-card-border/50">
@@ -47,33 +54,23 @@ export const Header: React.FC = () => {
                 <span>Upload</span>
               </Link>
             </Button>
-            
-            <Button
-              variant={isActive('/results') ? 'default' : 'ghost'}
-              size="sm"
-              asChild
-            >
-              <Link to="/results" className="flex items-center space-x-2">
-                <BarChart3 className="w-4 h-4" />
-                <span>Results</span>
-              </Link>
-            </Button>
-            
-            <Button
-              variant={isActive('/about') ? 'default' : 'ghost'}
-              size="sm"
-              asChild
-            >
-              <Link to="/about" className="flex items-center space-x-2">
-                <Info className="w-4 h-4" />
-                <span>About</span>
-              </Link>
-            </Button>
           </nav>
 
           <div className="flex items-center space-x-2">
-            <Button variant="neural" size="sm" className="font-semibold">
-              Get Started
+            <Button 
+              variant="ghost" 
+              size="icon"
+              onClick={toggleTheme}
+              className="hover:bg-primary/10"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-5 h-5 text-primary" />
+              ) : (
+                <Moon className="w-5 h-5 text-primary" />
+              )}
+            </Button>
+            <Button variant="ghost" size="icon" className="hover:bg-destructive/10">
+              <LogOut className="w-5 h-5 text-muted-foreground hover:text-destructive" />
             </Button>
           </div>
         </div>
