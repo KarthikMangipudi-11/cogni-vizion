@@ -81,12 +81,25 @@ const Results = () => {
                   <div className="space-y-4">
                     <h2 className="text-3xl font-bold text-center">Original MRI</h2>
                     <div className="relative rounded-xl overflow-hidden border-2 border-card-border shadow-2xl bg-black/20">
-                      <img 
-                        src={results.original_image} 
-                        alt="Original MRI" 
-                        className="w-full h-auto object-contain"
-                        style={{ minHeight: '400px' }}
-                      />
+                      {results.original_image ? (
+                        <img 
+                          src={results.original_image} 
+                          alt="Original MRI" 
+                          className="w-full h-auto object-contain"
+                          style={{ minHeight: '400px' }}
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                            const fallback = document.createElement('div');
+                            fallback.className = 'flex items-center justify-center h-[400px] text-muted-foreground';
+                            fallback.textContent = 'Image not available';
+                            e.currentTarget.parentElement?.appendChild(fallback);
+                          }}
+                        />
+                      ) : (
+                        <div className="flex items-center justify-center h-[400px] text-muted-foreground">
+                          Original image not available
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -94,50 +107,66 @@ const Results = () => {
                   <div className="space-y-4">
                     <h2 className="text-3xl font-bold text-center">Analyzed MRI</h2>
                     <div className="relative rounded-xl overflow-hidden border-2 border-destructive/50 shadow-2xl bg-black/20">
-                      <img 
-                        src={results.original_image} 
-                        alt="Base MRI" 
-                        className="w-full h-auto object-contain"
-                        style={{ minHeight: '400px' }}
-                      />
-                      {results.gradcam_image && (
-                        <img 
-                          src={results.gradcam_image} 
-                          alt="Heatmap Overlay" 
-                          className="absolute inset-0 w-full h-full opacity-60 mix-blend-multiply object-contain"
-                          style={{ filter: 'hue-rotate(0deg) saturate(2)' }}
-                        />
+                      {results.gradcam_image ? (
+                        <>
+                          <img 
+                            src={results.gradcam_image} 
+                            alt="Analyzed MRI with Heatmap" 
+                            className="w-full h-auto object-contain"
+                            style={{ minHeight: '400px' }}
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                              const fallback = document.createElement('div');
+                              fallback.className = 'flex items-center justify-center h-[400px] text-muted-foreground';
+                              fallback.textContent = 'Analyzed image not available';
+                              e.currentTarget.parentElement?.appendChild(fallback);
+                            }}
+                          />
+                          <div className="absolute top-4 right-4 bg-destructive/90 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-semibold text-white">
+                            Affected Areas
+                          </div>
+                        </>
+                      ) : (
+                        <div className="flex items-center justify-center h-[400px] text-muted-foreground">
+                          Analyzed image not available
+                        </div>
                       )}
-                      <div className="absolute top-4 right-4 bg-destructive/90 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-semibold text-white">
-                        Affected Areas
-                      </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Metrics Below Images */}
                 <div className="mt-8 flex flex-wrap justify-center gap-6">
-                  {results.precision && (
+                  {results.accuracy !== undefined && (
                     <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-primary/10 to-primary/20 border border-primary/30">
                       <div className="text-2xl font-bold text-primary">
+                        {(results.accuracy * 100).toFixed(1)}%
+                      </div>
+                      <div className="text-xs text-muted-foreground font-semibold">Accuracy</div>
+                    </div>
+                  )}
+
+                  {results.precision !== undefined && (
+                    <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-secondary/10 to-secondary/20 border border-secondary/30">
+                      <div className="text-2xl font-bold text-secondary">
                         {(results.precision * 100).toFixed(1)}%
                       </div>
                       <div className="text-xs text-muted-foreground font-semibold">Precision</div>
                     </div>
                   )}
                   
-                  {results.recall && (
-                    <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-secondary/10 to-secondary/20 border border-secondary/30">
-                      <div className="text-2xl font-bold text-secondary">
+                  {results.recall !== undefined && (
+                    <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-accent/10 to-accent/20 border border-accent/30">
+                      <div className="text-2xl font-bold text-accent">
                         {(results.recall * 100).toFixed(1)}%
                       </div>
                       <div className="text-xs text-muted-foreground font-semibold">Recall</div>
                     </div>
                   )}
                   
-                  {results.f1_score && (
-                    <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-accent/10 to-accent/20 border border-accent/30">
-                      <div className="text-2xl font-bold text-accent">
+                  {results.f1_score !== undefined && (
+                    <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-primary/10 to-primary/20 border border-primary/30">
+                      <div className="text-2xl font-bold text-primary">
                         {(results.f1_score * 100).toFixed(1)}%
                       </div>
                       <div className="text-xs text-muted-foreground font-semibold">F1-Score</div>
