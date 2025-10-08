@@ -67,7 +67,7 @@ const Results = () => {
               {/* Header with Diagnosis */}
               <div className="text-center space-y-4">
                 <Badge className="text-xl px-6 py-3 bg-gradient-to-r from-primary/20 to-secondary/20 border-2 border-primary/40">
-                  {results.predicted_class}
+                  {results.prediction || results.predicted_class}
                 </Badge>
                 <h1 className="text-5xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
                   Analysis Results
@@ -83,7 +83,7 @@ const Results = () => {
                     <div className="relative rounded-xl overflow-hidden border-2 border-card-border shadow-2xl bg-black/20">
                       {results.original_image ? (
                         <img 
-                          src={results.original_image} 
+                          src={results.original_image?.startsWith('http') ? results.original_image : `${API_BASE}${results.original_image}` } 
                           alt="Original MRI" 
                           className="w-full h-auto object-contain"
                           style={{ minHeight: '400px' }}
@@ -110,7 +110,7 @@ const Results = () => {
                       {results.gradcam_image ? (
                         <>
                           <img 
-                            src={results.gradcam_image} 
+                            src={(results.highlighted_image || results.gradcam_image)?.startsWith('http') ? (results.highlighted_image || results.gradcam_image) : `${API_BASE}${results.highlighted_image || results.gradcam_image}` } 
                             alt="Analyzed MRI with Heatmap" 
                             className="w-full h-auto object-contain"
                             style={{ minHeight: '400px' }}
@@ -137,41 +137,65 @@ const Results = () => {
 
                 {/* Metrics Below Images */}
                 <div className="mt-8 flex flex-wrap justify-center gap-6">
-                  {results.accuracy !== undefined && (
-                    <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-primary/10 to-primary/20 border border-primary/30">
-                      <div className="text-2xl font-bold text-primary">
-                        {(results.accuracy * 100).toFixed(1)}%
-                      </div>
-                      <div className="text-xs text-muted-foreground font-semibold">Accuracy</div>
+                  {/* Accuracy */}
+                  <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-primary/10 to-primary/20 border border-primary/30">
+                    <div className="text-2xl font-bold text-primary">
+                      {(() => {
+                        const val = results?.accuracy ?? results?.metrics?.accuracy ?? results?.performance?.accuracy;
+                        if (typeof val === 'number') {
+                          const pct = val > 1 ? val : val * 100;
+                          return `${pct.toFixed(1)}%`;
+                        }
+                        return 'N/A';
+                      })()}
                     </div>
-                  )}
+                    <div className="text-xs text-muted-foreground font-semibold">Accuracy</div>
+                  </div>
 
-                  {results.precision !== undefined && (
-                    <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-secondary/10 to-secondary/20 border border-secondary/30">
-                      <div className="text-2xl font-bold text-secondary">
-                        {(results.precision * 100).toFixed(1)}%
-                      </div>
-                      <div className="text-xs text-muted-foreground font-semibold">Precision</div>
+                  {/* Precision */}
+                  <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-secondary/10 to-secondary/20 border border-secondary/30">
+                    <div className="text-2xl font-bold text-secondary">
+                      {(() => {
+                        const val = results?.precision ?? results?.metrics?.precision ?? results?.performance?.precision;
+                        if (typeof val === 'number') {
+                          const pct = val > 1 ? val : val * 100;
+                          return `${pct.toFixed(1)}%`;
+                        }
+                        return 'N/A';
+                      })()}
                     </div>
-                  )}
-                  
-                  {results.recall !== undefined && (
-                    <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-accent/10 to-accent/20 border border-accent/30">
-                      <div className="text-2xl font-bold text-accent">
-                        {(results.recall * 100).toFixed(1)}%
-                      </div>
-                      <div className="text-xs text-muted-foreground font-semibold">Recall</div>
+                    <div className="text-xs text-muted-foreground font-semibold">Precision</div>
+                  </div>
+
+                  {/* Recall */}
+                  <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-accent/10 to-accent/20 border border-accent/30">
+                    <div className="text-2xl font-bold text-accent">
+                      {(() => {
+                        const val = results?.recall ?? results?.metrics?.recall ?? results?.performance?.recall ?? results?.sensitivity ?? results?.tpr;
+                        if (typeof val === 'number') {
+                          const pct = val > 1 ? val : val * 100;
+                          return `${pct.toFixed(1)}%`;
+                        }
+                        return 'N/A';
+                      })()}
                     </div>
-                  )}
-                  
-                  {results.f1_score !== undefined && (
-                    <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-primary/10 to-primary/20 border border-primary/30">
-                      <div className="text-2xl font-bold text-primary">
-                        {(results.f1_score * 100).toFixed(1)}%
-                      </div>
-                      <div className="text-xs text-muted-foreground font-semibold">F1-Score</div>
+                    <div className="text-xs text-muted-foreground font-semibold">Recall</div>
+                  </div>
+
+                  {/* F1-Score */}
+                  <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-primary/10 to-primary/20 border border-primary/30">
+                    <div className="text-2xl font-bold text-primary">
+                      {(() => {
+                        const val = results?.f1_score ?? results?.f1 ?? results?.metrics?.f1 ?? results?.metrics?.f1_score ?? results?.performance?.f1 ?? results?.performance?.f1_score;
+                        if (typeof val === 'number') {
+                          const pct = val > 1 ? val : val * 100;
+                          return `${pct.toFixed(1)}%`;
+                        }
+                        return 'N/A';
+                      })()}
                     </div>
-                  )}
+                    <div className="text-xs text-muted-foreground font-semibold">F1-Score</div>
+                  </div>
                 </div>
               </Card>
 
