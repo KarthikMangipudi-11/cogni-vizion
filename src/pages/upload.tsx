@@ -1,11 +1,20 @@
 import React, { useState, useCallback } from 'react';
-import { Upload, X, Brain, CheckCircle, AlertCircle } from 'lucide-react';
+import { Upload, X, Brain, CheckCircle, AlertCircle, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { NeuralBackground } from '@/components/neural-background';
 import { useNavigate } from 'react-router-dom';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogAction,
+} from '@/components/ui/alert-dialog';
 
 export const UploadPage: React.FC = () => {
   const navigate = useNavigate();
@@ -15,6 +24,88 @@ export const UploadPage: React.FC = () => {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [showInvalidDialog, setShowInvalidDialog] = useState(false);
+
+  const validateBrainImage = (file: File): Promise<boolean> => {
+    return new Promise((resolve) => {
+      // Check file name for brain/MRI keywords
+      const name = file.name.toLowerCase();
+      const brainKeywords = ['brain', 'mri', 'scan', 'ct', 'neuro', 'alzheimer', 'dementia', 'cortex', 'cerebr'];
+      const hasBrainKeyword = brainKeywords.some(k => name.includes(k));
+      
+      // Check for medical formats (always allow)
+      const medicalFormats = ['.dcm', '.nii', '.nii.gz'];
+      const isMedicalFormat = medicalFormats.some(ext => name.endsWith(ext));
+      if (isMedicalFormat || hasBrainKeyword) {
+        resolve(true);
+        return;
+      }
+
+      // For regular images, analyze grayscale characteristics typical of MRI
+      if (file.type.startsWith('image/')) {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) { resolve(true); return; }
+          
+          canvas.width = Math.min(img.width, 200);
+          canvas.height = Math.min(img.height, 200);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const data = imageData.data;
+          
+          let grayscalePixels = 0;
+          let darkPixels = 0;
+          const totalPixels = data.length / 4;
+          
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i], g = data[i+1], b = data[i+2];
+            // Check if pixel is roughly grayscale (R ≈ G ≈ B)
+            if (Math.abs(r - g) < 30 && Math.abs(g - b) < 30 && Math.abs(r - b) < 30) {
+              grayscalePixels++;
+            }
+            // Check for dark background pixels
+            if (r < 40 && g < 40 && b < 40) {
+              darkPixels++;
+            }
+          }
+          
+          const grayscaleRatio = grayscalePixels / totalPixels;
+          const darkRatio = darkPixels / totalPixels;
+          
+          // MRI scans are typically mostly grayscale with dark backgrounds
+          const isMRILike = grayscaleRatio > 0.7 && darkRatio > 0.15;
+          
+          URL.revokeObjectURL(url);
+          resolve(isMRILike);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(true); // Allow on error to not block valid uploads
+        };
+        img.src = url;
+      } else {
+        resolve(true);
+      }
+    });
+  };
+
+  const processFile = async (selectedFile: File) => {
+    const isValid = await validateBrainImage(selectedFile);
+    if (!isValid) {
+      setShowInvalidDialog(true);
+      return;
+    }
+    setFile(selectedFile);
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setFilePreview(event.target?.result as string);
+    };
+    reader.readAsDataURL(selectedFile);
+  };
 
   const API_BASE = process.env.NODE_ENV === 'development' 
     ? 'http://localhost:5000' 
@@ -36,27 +127,13 @@ export const UploadPage: React.FC = () => {
     setDragActive(false);
     
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      const droppedFile = e.dataTransfer.files[0];
-      setFile(droppedFile);
-      
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setFilePreview(event.target?.result as string);
-      };
-      reader.readAsDataURL(droppedFile);
+      processFile(e.dataTransfer.files[0]);
     }
   }, []);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      const selectedFile = e.target.files[0];
-      setFile(selectedFile);
-      
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setFilePreview(event.target?.result as string);
-      };
-      reader.readAsDataURL(selectedFile);
+      processFile(e.target.files[0]);
     }
   };
 
@@ -322,6 +399,26 @@ export const UploadPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Invalid Image Dialog */}
+      <AlertDialog open={showInvalidDialog} onOpenChange={setShowInvalidDialog}>
+        <AlertDialogContent className="glass-card border-destructive/50">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-destructive">
+              <ShieldAlert className="w-5 h-5" />
+              Invalid Image
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-muted-foreground">
+              This image doesn't appear to be a brain MRI scan. Please upload a valid brain MRI image (grayscale medical scan) for accurate Alzheimer's disease analysis.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setShowInvalidDialog(false)}>
+              Try Again
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
