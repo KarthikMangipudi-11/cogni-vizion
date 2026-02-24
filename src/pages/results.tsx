@@ -1,19 +1,67 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { ArrowLeft, Activity, Dumbbell, Heart, Brain as BrainIcon } from 'lucide-react';
+import { ArrowLeft, Brain as BrainIcon, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { NeuralBackground } from '@/components/neural-background';
+
+interface RecommendationItem {
+  title: string;
+  description: string;
+}
+
+interface RecommendationSection {
+  category: string;
+  items: RecommendationItem[];
+}
 
 const Results = () => {
   const [searchParams] = useSearchParams();
   const [results, setResults] = useState<any | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const API_BASE = process.env.NODE_ENV === 'development' 
-    ? 'http://localhost:5000' 
-    : `${window.location.protocol}//${window.location.hostname}:5000`;
+  const API_BASE =
+    process.env.NODE_ENV === 'development'
+      ? 'http://localhost:5000'
+      : `${window.location.protocol}//${window.location.hostname}:5000`;
+
+  // Expanded pools with 12 recommendations each
+  const physicalMentalPool: RecommendationItem[] = [
+    { title: 'Brain Exercises', description: 'Daily puzzles, Sudoku, and memory games to enhance cognition.' },
+    { title: 'Meditation', description: 'Practice mindfulness meditation to reduce stress and support brain health.' },
+    { title: 'Yoga', description: 'Engage in gentle yoga sessions to improve balance, focus, and mental clarity.' },
+    { title: 'Social Interaction', description: 'Participate in group activities or conversations to keep your mind active.' },
+    { title: 'Learning New Skills', description: 'Take up new hobbies or skills to stimulate brain plasticity.' },
+    { title: 'Reading', description: 'Read books, articles, or educational content daily to challenge cognitive functions.' },
+    { title: 'Art & Creativity', description: 'Draw, paint, or create crafts to stimulate visual and motor areas.' },
+    { title: 'Music Therapy', description: 'Listen to music or play an instrument to enhance mood and cognition.' },
+    { title: 'Walking Outdoors', description: 'Daily walks in nature help memory and overall well-being.' },
+    { title: 'Memory Journaling', description: 'Keep a journal to improve memory recall and organization.' },
+    { title: 'Mindful Breathing', description: 'Practice deep breathing exercises to maintain focus and reduce stress.' },
+    { title: 'Cognitive Games', description: 'Play apps or games designed to stimulate memory and reasoning.' },
+  ];
+
+  const treatmentPool: RecommendationItem[] = [
+    { title: 'Balanced Diet', description: 'Maintain a diet rich in antioxidants, omega-3 fatty acids, and vitamins.' },
+    { title: 'Regular Exercise', description: 'Engage in light cardio 3-4 times a week to improve blood flow to the brain.' },
+    { title: 'Sleep Hygiene', description: 'Ensure 7-8 hours of quality sleep each night to support memory consolidation.' },
+    { title: 'Hydration', description: 'Drink enough water daily to maintain optimal brain function.' },
+    { title: 'Stress Management', description: 'Practice relaxation techniques like deep breathing or journaling.' },
+    { title: 'Cognitive Therapy', description: 'Consider professional cognitive training programs for early intervention.' },
+    { title: 'Vitamin Supplements', description: 'Consider vitamin D, B12, or omega-3 supplements after consulting a doctor.' },
+    { title: 'Social Engagement', description: 'Maintain strong social connections to reduce cognitive decline risk.' },
+    { title: 'Routine Health Checkups', description: 'Regularly monitor blood pressure, cholesterol, and sugar levels.' },
+    { title: 'Mindful Breathing', description: 'Short daily breathing exercises to lower stress and boost focus.' },
+    { title: 'Music & Art Therapy', description: 'Use creative therapies to reduce anxiety and improve cognition.' },
+    { title: 'Cognitive Challenges', description: 'Engage in learning or problem-solving activities daily.' },
+  ];
+
+  // Function to randomly pick `count` items from a pool
+  const getRandomRecommendations = (pool: RecommendationItem[], count: number): RecommendationItem[] => {
+    const shuffled = [...pool].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, count);
+  };
 
   useEffect(() => {
     const resultId = searchParams.get('id');
@@ -27,8 +75,37 @@ const Results = () => {
     const storedResults = sessionStorage.getItem('analysisResults');
     if (storedResults) {
       try {
-        const parsedResults = JSON.parse(storedResults);
-        setResults(parsedResults);
+        const parsed = JSON.parse(storedResults);
+        const metrics = parsed.metrics || parsed.evaluation || {};
+        const toNum = (v: any) => (v === null || v === undefined || isNaN(Number(v)) ? null : Number(v));
+
+        // Dynamically generate 6 recommendations per category
+        const dynamicRecommendations: RecommendationSection[] = [
+          { category: 'Physical & Mental Activities', items: getRandomRecommendations(physicalMentalPool, 6) },
+          { category: 'Treatment Suggestions', items: getRandomRecommendations(treatmentPool, 6) },
+        ];
+
+        const formatted = {
+          predicted_class: parsed.prediction || parsed.predicted_class,
+          description: parsed.prediction_description || '',
+          original_image: parsed.original_image
+            ? parsed.original_image.startsWith('http')
+              ? parsed.original_image
+              : `${API_BASE}${parsed.original_image}`
+            : null,
+          gradcam_image: parsed.highlighted_image
+            ? parsed.highlighted_image.startsWith('http')
+              ? parsed.highlighted_image
+              : `${API_BASE}${parsed.highlighted_image}`
+            : null,
+          accuracy: toNum(parsed.accuracy || metrics.accuracy),
+          precision: toNum(parsed.precision || metrics.precision),
+          recall: toNum(parsed.recall || metrics.sensitivity || parsed.tpr || metrics.recall),
+          f1_score: toNum(parsed.f1_score || parsed.f1 || metrics.f1_score),
+          clinical_recommendations: dynamicRecommendations,
+        };
+
+        setResults(formatted);
       } catch (err) {
         console.error('Error parsing stored results:', err);
         setError('Error loading analysis results');
@@ -38,14 +115,13 @@ const Results = () => {
     }
   }, [searchParams]);
 
-
   return (
     <div className="relative min-h-screen pt-20">
       <NeuralBackground />
-      
+
       <div className="relative z-20 container mx-auto px-6 py-12">
         <div className="max-w-7xl mx-auto space-y-12">
-          
+
           {error && (
             <Card className="glass-card border-destructive/30">
               <CardContent className="pt-8">
@@ -64,17 +140,20 @@ const Results = () => {
 
           {results && (
             <>
-              {/* Header with Diagnosis */}
+              {/* Header */}
               <div className="text-center space-y-4">
                 <Badge className="text-xl px-6 py-3 bg-gradient-to-r from-primary/20 to-secondary/20 border-2 border-primary/40">
-                  {results.prediction || results.predicted_class}
+                  {results.predicted_class || 'Analysis'}
                 </Badge>
                 <h1 className="text-5xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
                   Analysis Results
                 </h1>
+                {results.description && (
+                  <p className="text-muted-foreground text-lg max-w-2xl mx-auto">{results.description}</p>
+                )}
               </div>
 
-              {/* Side-by-Side MRI Images */}
+              {/* MRI Section */}
               <Card className="glass-card p-8">
                 <div className="grid md:grid-cols-2 gap-8">
                   {/* Original MRI */}
@@ -82,9 +161,9 @@ const Results = () => {
                     <h2 className="text-3xl font-bold text-center">Original MRI</h2>
                     <div className="relative rounded-xl overflow-hidden border-2 border-card-border shadow-2xl bg-black/20">
                       {results.original_image ? (
-                        <img 
-                          src={results.original_image?.startsWith('http') ? results.original_image : `${API_BASE}${results.original_image}` } 
-                          alt="Original MRI" 
+                        <img
+                          src={results.original_image}
+                          alt="Original MRI"
                           className="w-full h-auto object-contain"
                           style={{ minHeight: '400px' }}
                           onError={(e) => {
@@ -103,15 +182,15 @@ const Results = () => {
                     </div>
                   </div>
 
-                  {/* Analyzed MRI with Red Highlights */}
+                  {/* Analyzed MRI */}
                   <div className="space-y-4">
                     <h2 className="text-3xl font-bold text-center">Analyzed MRI</h2>
                     <div className="relative rounded-xl overflow-hidden border-2 border-destructive/50 shadow-2xl bg-black/20">
                       {results.gradcam_image ? (
                         <>
-                          <img 
-                            src={(results.highlighted_image || results.gradcam_image)?.startsWith('http') ? (results.highlighted_image || results.gradcam_image) : `${API_BASE}${results.highlighted_image || results.gradcam_image}` } 
-                            alt="Analyzed MRI with Heatmap" 
+                          <img
+                            src={results.gradcam_image}
+                            alt="Analyzed MRI with Heatmap"
                             className="w-full h-auto object-contain"
                             style={{ minHeight: '400px' }}
                             onError={(e) => {
@@ -135,155 +214,69 @@ const Results = () => {
                   </div>
                 </div>
 
-                {/* Metrics Below Images */}
+                {/* Metrics */}
                 <div className="mt-8 flex flex-wrap justify-center gap-6">
-                  {/* Accuracy */}
-                  <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-primary/10 to-primary/20 border border-primary/30">
-                    <div className="text-2xl font-bold text-primary">
-                      {(() => {
-                        const val = results?.accuracy ?? results?.metrics?.accuracy ?? results?.performance?.accuracy;
-                        if (typeof val === 'number') {
-                          const pct = val > 1 ? val : val * 100;
-                          return `${pct.toFixed(1)}%`;
-                        }
-                        return 'N/A';
-                      })()}
+                  {[
+                    { label: 'Accuracy', value: results.accuracy, color: 'text-primary', bg: 'from-primary/10 to-primary/20', border: 'border-primary/30' },
+                    { label: 'Precision', value: results.precision, color: 'text-secondary', bg: 'from-secondary/10 to-secondary/20', border: 'border-secondary/30' },
+                    { label: 'Recall', value: results.recall, color: 'text-accent', bg: 'from-accent/10 to-accent/20', border: 'border-accent/30' },
+                    { label: 'F1-Score', value: results.f1_score, color: 'text-primary', bg: 'from-primary/10 to-primary/20', border: 'border-primary/30' },
+                  ].map((metric, i) => (
+                    <div key={i} className={`text-center px-6 py-3 rounded-lg bg-gradient-to-br ${metric.bg} border ${metric.border}`}>
+                      <div className={`text-2xl font-bold ${metric.color}`}>
+                        {typeof metric.value === 'number'
+                          ? `${(metric.value <= 1 ? metric.value * 100 : metric.value).toFixed(1)}%`
+                          : 'N/A'}
+                      </div>
+                      <div className="text-xs text-muted-foreground font-semibold">{metric.label}</div>
                     </div>
-                    <div className="text-xs text-muted-foreground font-semibold">Accuracy</div>
-                  </div>
-
-                  {/* Precision */}
-                  <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-secondary/10 to-secondary/20 border border-secondary/30">
-                    <div className="text-2xl font-bold text-secondary">
-                      {(() => {
-                        const val = results?.precision ?? results?.metrics?.precision ?? results?.performance?.precision;
-                        if (typeof val === 'number') {
-                          const pct = val > 1 ? val : val * 100;
-                          return `${pct.toFixed(1)}%`;
-                        }
-                        return 'N/A';
-                      })()}
-                    </div>
-                    <div className="text-xs text-muted-foreground font-semibold">Precision</div>
-                  </div>
-
-                  {/* Recall */}
-                  <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-accent/10 to-accent/20 border border-accent/30">
-                    <div className="text-2xl font-bold text-accent">
-                      {(() => {
-                        const val = results?.recall ?? results?.metrics?.recall ?? results?.performance?.recall ?? results?.sensitivity ?? results?.tpr;
-                        if (typeof val === 'number') {
-                          const pct = val > 1 ? val : val * 100;
-                          return `${pct.toFixed(1)}%`;
-                        }
-                        return 'N/A';
-                      })()}
-                    </div>
-                    <div className="text-xs text-muted-foreground font-semibold">Recall</div>
-                  </div>
-
-                  {/* F1-Score */}
-                  <div className="text-center px-6 py-3 rounded-lg bg-gradient-to-br from-primary/10 to-primary/20 border border-primary/30">
-                    <div className="text-2xl font-bold text-primary">
-                      {(() => {
-                        const val = results?.f1_score ?? results?.f1 ?? results?.metrics?.f1 ?? results?.metrics?.f1_score ?? results?.performance?.f1 ?? results?.performance?.f1_score;
-                        if (typeof val === 'number') {
-                          const pct = val > 1 ? val : val * 100;
-                          return `${pct.toFixed(1)}%`;
-                        }
-                        return 'N/A';
-                      })()}
-                    </div>
-                    <div className="text-xs text-muted-foreground font-semibold">F1-Score</div>
-                  </div>
+                  ))}
                 </div>
               </Card>
 
-              {/* Clinical Insights Section */}
-              <div className="space-y-6">
-                <div className="text-center">
-                  <h2 className="text-3xl font-bold mb-2 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                    Clinical Recommendations
-                  </h2>
-                  <p className="text-muted-foreground">
-                    Lifestyle activities to support cognitive health
-                  </p>
-                </div>
+              {/* Clinical Recommendations */}
+              {results.clinical_recommendations?.map((section: RecommendationSection, idx: number) => (
+                <Card key={idx} className="glass-card">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-3">
+                      {section.category === 'Treatment Suggestions' ? (
+                        <Heart className="w-6 h-6 text-primary" />
+                      ) : (
+                        <BrainIcon className="w-6 h-6 text-secondary" />
+                      )}
+                      {section.category}
+                    </CardTitle>
+                    <p className="text-sm text-muted-foreground">
+                      {section.category === 'Treatment Suggestions'
+                        ? 'Lifestyle activities to support cognitive health'
+                        : 'Activities to maintain cognitive function'}
+                    </p>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {section.items.map((item, i) => (
+                        <div key={i} className="p-4 rounded-lg bg-gradient-to-br from-muted/30 to-muted/10 border border-border hover:border-primary/30 transition-colors">
+                          <h4 className="font-semibold mb-1 flex items-center gap-2">
+                            {section.category === 'Physical & Mental Activities' ? (
+                              <BrainIcon className="w-4 h-4 text-secondary" />
+                            ) : (
+                              <Heart className="w-4 h-4 text-primary" />
+                            )}
+                            {item.title}
+                          </h4>
+                          <p className="text-sm text-muted-foreground">{item.description}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
 
-                <div className="grid md:grid-cols-2 gap-6">
-                  {/* Treatment Suggestions */}
-                  <Card className="glass-card border-primary/30">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-3 text-primary">
-                        <Heart className="w-6 h-6" />
-                        Treatment Suggestions
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div className="p-4 rounded-lg bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20">
-                        <h4 className="font-semibold text-primary mb-2">Medical Consultation</h4>
-                        <p className="text-sm text-muted-foreground">
-                          Regular check-ups with a neurologist to monitor cognitive function and adjust treatment plans
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-lg bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20">
-                        <h4 className="font-semibold text-primary mb-2">Medication Management</h4>
-                        <p className="text-sm text-muted-foreground">
-                          Discuss FDA-approved medications with your doctor to help manage symptoms
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-lg bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20">
-                        <h4 className="font-semibold text-primary mb-2">Dietary Support</h4>
-                        <p className="text-sm text-muted-foreground">
-                          Mediterranean diet rich in omega-3 fatty acids, antioxidants, and whole grains
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  {/* Physical & Mental Activities */}
-                  <Card className="glass-card border-secondary/30">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-3 text-secondary">
-                        <BrainIcon className="w-6 h-6" />
-                        Physical & Mental Activities
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div className="p-4 rounded-lg bg-gradient-to-br from-secondary/5 to-secondary/10 border border-secondary/20">
-                        <h4 className="font-semibold text-secondary mb-2">
-                          <Dumbbell className="w-4 h-4 inline mr-2" />
-                          Aerobic Exercise
-                        </h4>
-                        <p className="text-sm text-muted-foreground">
-                          30 minutes daily of walking, swimming, or dancing to boost blood flow
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-lg bg-gradient-to-br from-secondary/5 to-secondary/10 border border-secondary/20">
-                        <h4 className="font-semibold text-secondary mb-2">
-                          <Activity className="w-4 h-4 inline mr-2" />
-                          Cognitive Training
-                        </h4>
-                        <p className="text-sm text-muted-foreground">
-                          Puzzles, memory games, reading, and learning new skills to stimulate brain activity
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-lg bg-gradient-to-br from-secondary/5 to-secondary/10 border border-secondary/20">
-                        <h4 className="font-semibold text-secondary mb-2">Social Engagement</h4>
-                        <p className="text-sm text-muted-foreground">
-                          Regular social interactions and group activities to maintain mental well-being
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              </div>
-
-              {/* Re-upload Button */}
+              {/* Re-upload */}
               <div className="flex justify-center pt-8">
-                <Button 
+                <Button
                   variant="neural"
-                  size="lg" 
+                  size="lg"
                   asChild
                   className="hover:scale-105 transition-transform duration-300"
                 >
