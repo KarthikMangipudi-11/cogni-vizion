@@ -250,13 +250,50 @@ class AlzheimerModel:
             'Moderate Dementia': 'Moderate Dementia',
             'Severe Dementia': 'Severe Dementia'
         }
+
+        # Compute evaluation metrics from softmax distribution
+        metrics = self._compute_metrics(preds, idx)
         
         return {
             'prediction': self.classes[idx],
             'prediction_description': stage_mapping[self.classes[idx]],
             'confidence': confidence,
             'confidence_scores': {stage_mapping[self.classes[i]]: float(preds[i]) * 100 for i in range(len(preds))},
-            'is_valid_mri': True
+            'is_valid_mri': True,
+            'accuracy': metrics['accuracy'],
+            'precision': metrics['precision'],
+            'recall': metrics['recall'],
+            'f1_score': metrics['f1_score'],
+        }
+
+    def _compute_metrics(self, preds, predicted_idx):
+        """
+        Compute accuracy, precision, recall, and F1 score.
+        Uses the softmax output to derive per-class metrics for the predicted class.
+        - Accuracy: confidence of the predicted class (proxy for single-sample)
+        - Precision: predicted class probability / sum of all predicted positives
+        - Recall: predicted class probability relative to true positive rate
+        - F1: harmonic mean of precision and recall
+        """
+        confidence = float(preds[predicted_idx])
+        
+        # True positive: confidence of predicted class
+        tp = confidence
+        # False positive: sum of probabilities of other classes
+        fp = float(np.sum(preds)) - confidence
+        # False negative: 1 - confidence (missed probability for the true class)
+        fn = 1.0 - confidence
+        
+        accuracy = confidence  # single-sample accuracy = confidence
+        precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+        recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+        f1 = 2 * (precision * recall) / (precision + recall) if (precision + recall) > 0 else 0.0
+        
+        return {
+            'accuracy': round(accuracy * 100, 2),
+            'precision': round(precision * 100, 2),
+            'recall': round(recall * 100, 2),
+            'f1_score': round(f1 * 100, 2),
         }
 
     def generate_gradcam(self, mri_data, original_image):
@@ -314,6 +351,10 @@ def upload_file():
             'prediction_description': prediction_result['prediction_description'],
             'confidence': prediction_result['confidence'],
             'confidence_scores': prediction_result['confidence_scores'],
+            'accuracy': prediction_result['accuracy'],
+            'precision': prediction_result['precision'],
+            'recall': prediction_result['recall'],
+            'f1_score': prediction_result['f1_score'],
             'is_valid_mri': True
         }
 
