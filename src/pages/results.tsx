@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { ArrowLeft, Brain as BrainIcon, Heart } from 'lucide-react';
+import { ArrowLeft, Brain as BrainIcon, Heart, Activity, Shield, Lightbulb, Apple } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +16,82 @@ interface RecommendationSection {
   items: RecommendationItem[];
 }
 
+// Prediction-specific recommendation pools
+const recommendationsByStage: Record<string, { physical: RecommendationItem[]; treatment: RecommendationItem[] }> = {
+  'Normal': {
+    physical: [
+      { title: 'Brain Exercises', description: 'Daily puzzles, Sudoku, and memory games to maintain sharp cognition.' },
+      { title: 'Aerobic Exercise', description: '30 minutes of brisk walking, swimming, or cycling 5 days a week.' },
+      { title: 'Social Engagement', description: 'Regular social activities, group hobbies, and community involvement.' },
+      { title: 'Learning New Skills', description: 'Take up a musical instrument, new language, or creative hobby.' },
+      { title: 'Meditation Practice', description: '15-20 minutes daily mindfulness meditation for stress reduction.' },
+      { title: 'Reading & Writing', description: 'Read diverse material and journal regularly to exercise language centers.' },
+    ],
+    treatment: [
+      { title: 'Mediterranean Diet', description: 'Follow a diet rich in fish, olive oil, vegetables, and whole grains.' },
+      { title: 'Quality Sleep', description: 'Maintain 7-8 hours of consistent, restorative sleep each night.' },
+      { title: 'Regular Checkups', description: 'Annual cognitive screenings and cardiovascular health monitoring.' },
+      { title: 'Omega-3 Supplements', description: 'Consider fish oil supplements for brain cell membrane health.' },
+      { title: 'Hydration', description: 'Drink 8+ glasses of water daily for optimal brain function.' },
+      { title: 'Stress Management', description: 'Practice yoga, deep breathing, or progressive muscle relaxation.' },
+    ],
+  },
+  'MCI': {
+    physical: [
+      { title: 'Memory Training', description: 'Structured memory exercises using spaced repetition and mnemonic techniques.' },
+      { title: 'Guided Yoga', description: 'Gentle yoga sessions focusing on balance, coordination, and mindful movement.' },
+      { title: 'Music Therapy', description: 'Listen to familiar music and try playing simple instruments to stimulate recall.' },
+      { title: 'Walking Groups', description: 'Join organized walking groups for combined physical and social benefits.' },
+      { title: 'Art Therapy', description: 'Engage in painting, drawing, or crafts to activate visual-spatial processing.' },
+      { title: 'Cognitive Rehabilitation', description: 'Work with a specialist on targeted exercises for attention and memory.' },
+    ],
+    treatment: [
+      { title: 'MIND Diet', description: 'Follow the MIND diet combining Mediterranean and DASH approaches for brain health.' },
+      { title: 'Vitamin B12 & D', description: 'Test levels and supplement B12 and vitamin D under medical guidance.' },
+      { title: 'Sleep Hygiene Protocol', description: 'Strict sleep schedule, dark room, no screens 1 hour before bed.' },
+      { title: 'Blood Pressure Control', description: 'Monitor and manage blood pressure to protect cerebral blood vessels.' },
+      { title: 'Cognitive Therapy Sessions', description: 'Regular sessions with a neuropsychologist for early intervention strategies.' },
+      { title: 'Antioxidant-Rich Foods', description: 'Increase intake of berries, leafy greens, and nuts to combat oxidative stress.' },
+    ],
+  },
+  'Moderate Dementia': {
+    physical: [
+      { title: 'Supervised Exercise', description: 'Light, supervised physical activities like chair exercises or gentle stretching.' },
+      { title: 'Reminiscence Therapy', description: 'Use photos, music, and familiar objects to stimulate long-term memory.' },
+      { title: 'Sensory Stimulation', description: 'Aromatherapy, textured objects, and calming sounds for neural engagement.' },
+      { title: 'Simple Gardening', description: 'Light gardening activities for motor skills and connection with nature.' },
+      { title: 'Guided Breathing', description: 'Structured deep breathing exercises to reduce agitation and anxiety.' },
+      { title: 'Pet Interaction', description: 'Supervised time with therapy animals to improve mood and reduce stress.' },
+    ],
+    treatment: [
+      { title: 'Medication Management', description: 'Consult neurologist for cholinesterase inhibitors or memantine therapy.' },
+      { title: 'Structured Daily Routine', description: 'Maintain consistent daily schedules to reduce confusion and anxiety.' },
+      { title: 'Caregiver Support', description: 'Establish a support network and consider professional caregiving assistance.' },
+      { title: 'Nutritional Support', description: 'Ensure adequate calorie and nutrient intake with easy-to-eat balanced meals.' },
+      { title: 'Fall Prevention', description: 'Modify home environment with grab bars, non-slip mats, and proper lighting.' },
+      { title: 'Regular Neurological Visits', description: 'Monthly check-ins with a neurologist to monitor progression and adjust treatment.' },
+    ],
+  },
+  'Severe Dementia': {
+    physical: [
+      { title: 'Gentle Movement', description: 'Assisted range-of-motion exercises to maintain joint flexibility.' },
+      { title: 'Music & Sound Therapy', description: 'Calming music and familiar sounds to provide comfort and reduce agitation.' },
+      { title: 'Tactile Stimulation', description: 'Soft textures, hand massage, and comfort objects for sensory connection.' },
+      { title: 'Familiar Voices', description: 'Regular exposure to familiar voices and recorded family messages.' },
+      { title: 'Light Exposure', description: 'Natural light therapy to maintain circadian rhythm and improve mood.' },
+      { title: 'Comfort-Focused Care', description: 'Prioritize comfort, dignity, and quality of life in all activities.' },
+    ],
+    treatment: [
+      { title: 'Palliative Care Planning', description: 'Work with healthcare team on comprehensive comfort-focused care plan.' },
+      { title: 'Symptom Management', description: 'Address pain, agitation, and sleep disturbances with appropriate interventions.' },
+      { title: '24/7 Care Support', description: 'Arrange round-the-clock professional caregiving or memory care facility.' },
+      { title: 'Swallowing Assessment', description: 'Regular evaluation by speech therapist to prevent aspiration risks.' },
+      { title: 'Skin & Mobility Care', description: 'Prevent pressure sores with regular repositioning and skin care protocols.' },
+      { title: 'Family Counseling', description: 'Support for family members coping with advanced dementia caregiving.' },
+    ],
+  },
+};
+
 const Results = () => {
   const [searchParams] = useSearchParams();
   const [results, setResults] = useState<any | null>(null);
@@ -25,43 +101,6 @@ const Results = () => {
     process.env.NODE_ENV === 'development'
       ? 'http://localhost:5000'
       : `${window.location.protocol}//${window.location.hostname}:5000`;
-
-  // Expanded pools with 12 recommendations each
-  const physicalMentalPool: RecommendationItem[] = [
-    { title: 'Brain Exercises', description: 'Daily puzzles, Sudoku, and memory games to enhance cognition.' },
-    { title: 'Meditation', description: 'Practice mindfulness meditation to reduce stress and support brain health.' },
-    { title: 'Yoga', description: 'Engage in gentle yoga sessions to improve balance, focus, and mental clarity.' },
-    { title: 'Social Interaction', description: 'Participate in group activities or conversations to keep your mind active.' },
-    { title: 'Learning New Skills', description: 'Take up new hobbies or skills to stimulate brain plasticity.' },
-    { title: 'Reading', description: 'Read books, articles, or educational content daily to challenge cognitive functions.' },
-    { title: 'Art & Creativity', description: 'Draw, paint, or create crafts to stimulate visual and motor areas.' },
-    { title: 'Music Therapy', description: 'Listen to music or play an instrument to enhance mood and cognition.' },
-    { title: 'Walking Outdoors', description: 'Daily walks in nature help memory and overall well-being.' },
-    { title: 'Memory Journaling', description: 'Keep a journal to improve memory recall and organization.' },
-    { title: 'Mindful Breathing', description: 'Practice deep breathing exercises to maintain focus and reduce stress.' },
-    { title: 'Cognitive Games', description: 'Play apps or games designed to stimulate memory and reasoning.' },
-  ];
-
-  const treatmentPool: RecommendationItem[] = [
-    { title: 'Balanced Diet', description: 'Maintain a diet rich in antioxidants, omega-3 fatty acids, and vitamins.' },
-    { title: 'Regular Exercise', description: 'Engage in light cardio 3-4 times a week to improve blood flow to the brain.' },
-    { title: 'Sleep Hygiene', description: 'Ensure 7-8 hours of quality sleep each night to support memory consolidation.' },
-    { title: 'Hydration', description: 'Drink enough water daily to maintain optimal brain function.' },
-    { title: 'Stress Management', description: 'Practice relaxation techniques like deep breathing or journaling.' },
-    { title: 'Cognitive Therapy', description: 'Consider professional cognitive training programs for early intervention.' },
-    { title: 'Vitamin Supplements', description: 'Consider vitamin D, B12, or omega-3 supplements after consulting a doctor.' },
-    { title: 'Social Engagement', description: 'Maintain strong social connections to reduce cognitive decline risk.' },
-    { title: 'Routine Health Checkups', description: 'Regularly monitor blood pressure, cholesterol, and sugar levels.' },
-    { title: 'Mindful Breathing', description: 'Short daily breathing exercises to lower stress and boost focus.' },
-    { title: 'Music & Art Therapy', description: 'Use creative therapies to reduce anxiety and improve cognition.' },
-    { title: 'Cognitive Challenges', description: 'Engage in learning or problem-solving activities daily.' },
-  ];
-
-  // Function to randomly pick `count` items from a pool
-  const getRandomRecommendations = (pool: RecommendationItem[], count: number): RecommendationItem[] => {
-    const shuffled = [...pool].sort(() => 0.5 - Math.random());
-    return shuffled.slice(0, count);
-  };
 
   useEffect(() => {
     const resultId = searchParams.get('id');
@@ -79,14 +118,17 @@ const Results = () => {
         const metrics = parsed.metrics || parsed.evaluation || {};
         const toNum = (v: any) => (v === null || v === undefined || isNaN(Number(v)) ? null : Number(v));
 
-        // Dynamically generate 6 recommendations per category
+        // Get prediction class and match to stage-specific recommendations
+        const predictedClass = parsed.prediction || parsed.predicted_class || 'Normal';
+        const stageRecs = recommendationsByStage[predictedClass] || recommendationsByStage['Normal'];
+
         const dynamicRecommendations: RecommendationSection[] = [
-          { category: 'Physical & Mental Activities', items: getRandomRecommendations(physicalMentalPool, 6) },
-          { category: 'Treatment Suggestions', items: getRandomRecommendations(treatmentPool, 6) },
+          { category: 'Physical & Mental Activities', items: stageRecs.physical },
+          { category: 'Treatment Suggestions', items: stageRecs.treatment },
         ];
 
         const formatted = {
-          predicted_class: parsed.prediction || parsed.predicted_class,
+          predicted_class: predictedClass,
           description: parsed.prediction_description || '',
           original_image: parsed.original_image
             ? parsed.original_image.startsWith('http')
@@ -217,18 +259,19 @@ const Results = () => {
                 {/* Metrics */}
                 <div className="mt-8 flex flex-wrap justify-center gap-6">
                   {[
-                    { label: 'Accuracy', value: results.accuracy, color: 'text-primary', bg: 'from-primary/10 to-primary/20', border: 'border-primary/30' },
-                    { label: 'Precision', value: results.precision, color: 'text-secondary', bg: 'from-secondary/10 to-secondary/20', border: 'border-secondary/30' },
-                    { label: 'Recall', value: results.recall, color: 'text-accent', bg: 'from-accent/10 to-accent/20', border: 'border-accent/30' },
-                    { label: 'F1-Score', value: results.f1_score, color: 'text-primary', bg: 'from-primary/10 to-primary/20', border: 'border-primary/30' },
+                    { label: 'Accuracy', value: results.accuracy, color: 'text-primary', bg: 'from-primary/10 to-primary/20', border: 'border-primary/30', icon: Shield },
+                    { label: 'Precision', value: results.precision, color: 'text-secondary', bg: 'from-secondary/10 to-secondary/20', border: 'border-secondary/30', icon: Activity },
+                    { label: 'Recall', value: results.recall, color: 'text-accent', bg: 'from-accent/10 to-accent/20', border: 'border-accent/30', icon: BrainIcon },
+                    { label: 'F1-Score', value: results.f1_score, color: 'text-primary', bg: 'from-primary/10 to-primary/20', border: 'border-primary/30', icon: Lightbulb },
                   ].map((metric, i) => (
-                    <div key={i} className={`text-center px-6 py-3 rounded-lg bg-gradient-to-br ${metric.bg} border ${metric.border}`}>
-                      <div className={`text-2xl font-bold ${metric.color}`}>
+                    <div key={i} className={`text-center px-8 py-4 rounded-xl bg-gradient-to-br ${metric.bg} border ${metric.border} min-w-[140px]`}>
+                      <metric.icon className={`w-5 h-5 mx-auto mb-2 ${metric.color}`} />
+                      <div className={`text-3xl font-bold ${metric.color}`}>
                         {typeof metric.value === 'number'
                           ? `${(metric.value <= 1 ? metric.value * 100 : metric.value).toFixed(1)}%`
                           : 'N/A'}
                       </div>
-                      <div className="text-xs text-muted-foreground font-semibold">{metric.label}</div>
+                      <div className="text-xs text-muted-foreground font-semibold mt-1">{metric.label}</div>
                     </div>
                   ))}
                 </div>
@@ -238,33 +281,33 @@ const Results = () => {
               {results.clinical_recommendations?.map((section: RecommendationSection, idx: number) => (
                 <Card key={idx} className="glass-card">
                   <CardHeader>
-                    <CardTitle className="flex items-center gap-3">
+                    <CardTitle className="flex items-center gap-3 text-2xl">
                       {section.category === 'Treatment Suggestions' ? (
-                        <Heart className="w-6 h-6 text-primary" />
+                        <Heart className="w-7 h-7 text-primary" />
                       ) : (
-                        <BrainIcon className="w-6 h-6 text-secondary" />
+                        <BrainIcon className="w-7 h-7 text-secondary" />
                       )}
                       {section.category}
                     </CardTitle>
                     <p className="text-sm text-muted-foreground">
                       {section.category === 'Treatment Suggestions'
-                        ? 'Lifestyle activities to support cognitive health'
-                        : 'Activities to maintain cognitive function'}
+                        ? `Recommended treatments and lifestyle changes for ${results.predicted_class}`
+                        : `Activities tailored for ${results.predicted_class} to support cognitive health`}
                     </p>
                   </CardHeader>
                   <CardContent>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {section.items.map((item, i) => (
-                        <div key={i} className="p-4 rounded-lg bg-gradient-to-br from-muted/30 to-muted/10 border border-border hover:border-primary/30 transition-colors">
-                          <h4 className="font-semibold mb-1 flex items-center gap-2">
+                        <div key={i} className="p-4 rounded-xl bg-gradient-to-br from-muted/30 to-muted/10 border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-lg">
+                          <h4 className="font-semibold mb-2 flex items-center gap-2">
                             {section.category === 'Physical & Mental Activities' ? (
-                              <BrainIcon className="w-4 h-4 text-secondary" />
+                              <BrainIcon className="w-4 h-4 text-secondary flex-shrink-0" />
                             ) : (
-                              <Heart className="w-4 h-4 text-primary" />
+                              <Heart className="w-4 h-4 text-primary flex-shrink-0" />
                             )}
                             {item.title}
                           </h4>
-                          <p className="text-sm text-muted-foreground">{item.description}</p>
+                          <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
                         </div>
                       ))}
                     </div>
@@ -273,7 +316,7 @@ const Results = () => {
               ))}
 
               {/* Re-upload */}
-              <div className="flex justify-center pt-8">
+              <div className="flex justify-center pt-8 pb-12">
                 <Button
                   variant="neural"
                   size="lg"

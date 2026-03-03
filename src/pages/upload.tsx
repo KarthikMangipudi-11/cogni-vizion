@@ -196,10 +196,8 @@ export const UploadPage: React.FC = () => {
               setProgress(100);
               setUploading(false);
               
-              // Navigate to results page after a short delay
-              setTimeout(() => {
-                navigate(`/results?id=${response.file_id}`);
-              }, 1000);
+              // Navigate to results page immediately
+              navigate(`/results?id=${response.file_id}`);
               
               resolve();
             } else {
@@ -238,16 +236,16 @@ export const UploadPage: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen pt-20">
+    <div className="relative h-screen overflow-hidden pt-16">
       <NeuralBackground />
       
-      <div className="relative z-20 container mx-auto px-6 py-12">
-        <div className="max-w-7xl mx-auto">
+      <div className="relative z-20 container mx-auto px-6 h-[calc(100vh-4rem)] flex items-center">
+        <div className="max-w-7xl mx-auto w-full">
           {/* Split Screen Layout */}
-          <div className="grid lg:grid-cols-2 gap-8 min-h-[600px]">
+          <div className="grid lg:grid-cols-2 gap-6 h-[calc(100vh-8rem)]">
             
             {/* LEFT SIDE - Upload Section */}
-            <Card className="glass-card p-8 flex flex-col justify-center">
+            <Card className="glass-card p-6 flex flex-col justify-center overflow-y-auto">
               <div className="space-y-6">
                 <div className="text-center lg:text-left">
                   <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
@@ -365,7 +363,7 @@ export const UploadPage: React.FC = () => {
             </Card>
 
             {/* RIGHT SIDE - Preview Section */}
-            <Card className="glass-card p-8 flex flex-col justify-center items-center">
+            <Card className="glass-card p-6 flex flex-col justify-center items-center overflow-y-auto">
               {filePreview ? (
                 <div className="w-full space-y-4">
                   <h2 className="text-2xl font-bold text-center mb-6">
