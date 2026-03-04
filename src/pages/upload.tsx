@@ -1,11 +1,14 @@
 import React, { useState, useCallback } from 'react';
-import { Upload, X, Brain, CheckCircle, AlertCircle, ShieldAlert } from 'lucide-react';
+import { Upload, X, Brain, CheckCircle, AlertCircle, ShieldAlert, FileImage, Cpu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { NeuralBackground } from '@/components/neural-background';
+import { PageTransition } from '@/components/page-transition';
+import { FloatingOrb } from '@/components/floating-orb';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -28,20 +31,12 @@ export const UploadPage: React.FC = () => {
 
   const validateBrainImage = (file: File): Promise<boolean> => {
     return new Promise((resolve) => {
-      // Check file name for brain/MRI keywords
       const name = file.name.toLowerCase();
       const brainKeywords = ['brain', 'mri', 'scan', 'ct', 'neuro', 'alzheimer', 'dementia', 'cortex', 'cerebr'];
       const hasBrainKeyword = brainKeywords.some(k => name.includes(k));
-      
-      // Check for medical formats (always allow)
       const medicalFormats = ['.dcm', '.nii', '.nii.gz'];
       const isMedicalFormat = medicalFormats.some(ext => name.endsWith(ext));
-      if (isMedicalFormat || hasBrainKeyword) {
-        resolve(true);
-        return;
-      }
-
-      // For regular images, analyze grayscale characteristics typical of MRI
+      if (isMedicalFormat || hasBrainKeyword) { resolve(true); return; }
       if (file.type.startsWith('image/')) {
         const img = new Image();
         const url = URL.createObjectURL(file);
@@ -49,374 +44,326 @@ export const UploadPage: React.FC = () => {
           const canvas = document.createElement('canvas');
           const ctx = canvas.getContext('2d');
           if (!ctx) { resolve(true); return; }
-          
           canvas.width = Math.min(img.width, 200);
           canvas.height = Math.min(img.height, 200);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          
           const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
           const data = imageData.data;
-          
           let grayscalePixels = 0;
           let darkPixels = 0;
           const totalPixels = data.length / 4;
-          
           for (let i = 0; i < data.length; i += 4) {
             const r = data[i], g = data[i+1], b = data[i+2];
-            // Check if pixel is roughly grayscale (R ≈ G ≈ B)
-            if (Math.abs(r - g) < 30 && Math.abs(g - b) < 30 && Math.abs(r - b) < 30) {
-              grayscalePixels++;
-            }
-            // Check for dark background pixels
-            if (r < 40 && g < 40 && b < 40) {
-              darkPixels++;
-            }
+            if (Math.abs(r - g) < 30 && Math.abs(g - b) < 30 && Math.abs(r - b) < 30) grayscalePixels++;
+            if (r < 40 && g < 40 && b < 40) darkPixels++;
           }
-          
           const grayscaleRatio = grayscalePixels / totalPixels;
           const darkRatio = darkPixels / totalPixels;
-          
-          // MRI scans are typically mostly grayscale with dark backgrounds
           const isMRILike = grayscaleRatio > 0.7 && darkRatio > 0.15;
-          
           URL.revokeObjectURL(url);
           resolve(isMRILike);
         };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          resolve(true); // Allow on error to not block valid uploads
-        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(true); };
         img.src = url;
-      } else {
-        resolve(true);
-      }
+      } else { resolve(true); }
     });
   };
 
   const processFile = async (selectedFile: File) => {
     const isValid = await validateBrainImage(selectedFile);
-    if (!isValid) {
-      setShowInvalidDialog(true);
-      return;
-    }
+    if (!isValid) { setShowInvalidDialog(true); return; }
     setFile(selectedFile);
     const reader = new FileReader();
-    reader.onload = (event) => {
-      setFilePreview(event.target?.result as string);
-    };
+    reader.onload = (event) => { setFilePreview(event.target?.result as string); };
     reader.readAsDataURL(selectedFile);
   };
 
-  const API_BASE = process.env.NODE_ENV === 'development' 
-    ? 'http://localhost:5000' 
+  const API_BASE = process.env.NODE_ENV === 'development'
+    ? 'http://localhost:5000'
     : `${window.location.protocol}//${window.location.hostname}:5000`;
 
   const handleDrag = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true);
-    } else if (e.type === "dragleave") {
-      setDragActive(false);
-    }
+    if (e.type === "dragenter" || e.type === "dragover") setDragActive(true);
+    else if (e.type === "dragleave") setDragActive(false);
   }, []);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      processFile(e.dataTransfer.files[0]);
-    }
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
   }, []);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      processFile(e.target.files[0]);
-    }
+    if (e.target.files && e.target.files[0]) processFile(e.target.files[0]);
   };
 
-  const removeFile = () => {
-    setFile(null);
-    setFilePreview(null);
-    setProgress(0);
-    setError(null);
-  };
+  const removeFile = () => { setFile(null); setFilePreview(null); setProgress(0); setError(null); };
 
   const handleAnalyze = async () => {
     if (!file) return;
-
     setError(null);
     setUploading(true);
     setProgress(0);
-
-    const timeoutId = setTimeout(() => {
-      setError('Analysis timeout - please try again');
-      setUploading(false);
-    }, 10000);
-
+    const timeoutId = setTimeout(() => { setError('Analysis timeout - please try again'); setUploading(false); }, 10000);
     try {
       await new Promise<void>((resolve, reject) => {
         const formData = new FormData();
         formData.append('file', file);
-
         const xhr = new XMLHttpRequest();
         xhr.timeout = 10000;
-        
         xhr.open('POST', `${API_BASE}/api/upload`);
-        
         xhr.upload.onprogress = (e) => {
-          if (e.lengthComputable) {
-            const uploadPercent = Math.round((e.loaded / e.total) * 30);
-            setProgress(uploadPercent);
-          }
+          if (e.lengthComputable) setProgress(Math.round((e.loaded / e.total) * 30));
         };
-
         let processingInterval: NodeJS.Timeout;
-        
         xhr.onloadstart = () => {
           processingInterval = setInterval(() => {
-            setProgress(prev => {
-              if (prev < 85) return prev + 2;
-              return prev;
-            });
+            setProgress(prev => prev < 85 ? prev + 2 : prev);
           }, 200);
         };
-
         xhr.onload = () => {
           clearInterval(processingInterval);
           clearTimeout(timeoutId);
-          
           try {
             const response = JSON.parse(xhr.responseText);
-            
             if (xhr.status >= 200 && xhr.status < 300) {
               sessionStorage.setItem('analysisResults', JSON.stringify(response));
               setProgress(100);
               setUploading(false);
-              
-              // Navigate to results page immediately
               navigate(`/results?id=${response.file_id}`);
-              
               resolve();
             } else {
-              setError(response.error || 'Analysis failed - please check your backend server');
+              setError(response.error || 'Analysis failed');
               setUploading(false);
-              reject(new Error(response.error || 'Analysis failed'));
+              reject(new Error(response.error));
             }
-          } catch (err) {
-            setError('Invalid response from server');
-            setUploading(false);
-            reject(err);
-          }
+          } catch (err) { setError('Invalid response from server'); setUploading(false); reject(err); }
         };
-
-        xhr.onerror = () => {
-          clearInterval(processingInterval);
-          clearTimeout(timeoutId);
-          setError('Connection failed - please ensure backend server is running');
-          setUploading(false);
-          reject(new Error('Network error'));
-        };
-
-        xhr.ontimeout = () => {
-          clearInterval(processingInterval);
-          setError('Request timeout');
-          setUploading(false);
-          reject(new Error('Timeout'));
-        };
-
+        xhr.onerror = () => { clearInterval(processingInterval); clearTimeout(timeoutId); setError('Connection failed - please ensure backend server is running'); setUploading(false); reject(new Error('Network error')); };
+        xhr.ontimeout = () => { clearInterval(processingInterval); setError('Request timeout'); setUploading(false); reject(new Error('Timeout')); };
         xhr.send(formData);
       });
-    } catch (err) {
-      clearTimeout(timeoutId);
-      console.error('Analysis error:', err);
-    }
+    } catch (err) { clearTimeout(timeoutId); console.error('Analysis error:', err); }
   };
 
+  const progressLabel = progress < 30 ? "Uploading scan..." : progress < 60 ? "Preprocessing image..." : progress < 90 ? "AI analysis in progress..." : "Finalizing results...";
+
   return (
-    <div className="relative h-screen overflow-hidden pt-16">
-      <NeuralBackground />
-      
-      <div className="relative z-20 container mx-auto px-6 h-[calc(100vh-4rem)] flex items-center">
-        <div className="max-w-7xl mx-auto w-full">
-          {/* Split Screen Layout */}
-          <div className="grid lg:grid-cols-2 gap-6 h-[calc(100vh-8rem)]">
-            
-            {/* LEFT SIDE - Upload Section */}
-            <Card className="glass-card p-6 flex flex-col justify-center overflow-y-auto">
-              <div className="space-y-6">
-                <div className="text-center lg:text-left">
-                  <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-                    <Brain className="w-8 h-8 text-primary" />
-                  </div>
-                  <h1 className="text-4xl font-bold mb-3 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
-                    Upload MRI Scan
-                  </h1>
-                  <p className="text-lg text-muted-foreground">
-                    AI-powered Alzheimer's disease detection
-                  </p>
-                </div>
+    <PageTransition>
+      <div className="relative h-screen overflow-hidden pt-16">
+        <NeuralBackground />
+        <FloatingOrb color="primary" size={400} top="10%" right="-10%" />
+        <FloatingOrb color="accent" size={300} bottom="5%" left="-5%" delay={2} />
 
-                {/* Drag and Drop Zone */}
-                <div
-                  className={`relative border-2 border-dashed rounded-2xl p-12 text-center transition-all duration-300 ${
-                    dragActive
-                      ? 'border-primary bg-primary/10 scale-105'
-                      : 'border-card-border hover:border-primary/50 hover:bg-primary/5'
-                  }`}
-                  onDragEnter={handleDrag}
-                  onDragLeave={handleDrag}
-                  onDragOver={handleDrag}
-                  onDrop={handleDrop}
-                >
-                  <input
-                    type="file"
-                    accept="image/*,.dcm,.nii,.nii.gz"
-                    onChange={handleFileSelect}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                    disabled={uploading}
-                  />
-                  
-                  {!file ? (
-                    <div className="space-y-4">
-                      <Upload className="w-16 h-16 mx-auto text-primary animate-float" />
-                      <div>
-                        <h3 className="text-xl font-semibold mb-2">
-                          Drop your MRI scan here
-                        </h3>
-                        <p className="text-muted-foreground mb-4">
-                          or click to browse files
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          Supports: DICOM, NIfTI, PNG, JPG
-                        </p>
+        <div className="relative z-20 container mx-auto px-6 h-[calc(100vh-4rem)] flex items-center">
+          <div className="max-w-7xl mx-auto w-full">
+            <div className="grid lg:grid-cols-2 gap-6 h-[calc(100vh-8rem)]">
+
+              {/* LEFT: Upload */}
+              <motion.div
+                initial={{ opacity: 0, x: -40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5 }}
+              >
+                <Card className="float-card p-8 h-full flex flex-col justify-center">
+                  <div className="space-y-6">
+                    <div>
+                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-4">
+                        <Cpu className="w-3.5 h-3.5 text-primary" />
+                        <span className="text-xs font-medium text-primary">AI-Powered Analysis</span>
                       </div>
+                      <h1 className="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
+                        style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                      >
+                        Upload MRI Scan
+                      </h1>
+                      <p className="text-muted-foreground">
+                        Upload a brain MRI scan for instant AI-powered Alzheimer's disease analysis with detailed heatmap visualization.
+                      </p>
                     </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between p-4 bg-primary/10 rounded-xl">
-                        <div className="flex items-center space-x-3">
-                          <CheckCircle className="w-5 h-5 text-primary" />
-                          <div className="text-left">
-                            <p className="font-semibold text-sm">{file.name}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {(file.size / 1024 / 1024).toFixed(2)} MB
-                            </p>
-                          </div>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={removeFile}
-                          disabled={uploading}
-                          className="hover:bg-destructive/20"
+
+                    {/* Drop Zone */}
+                    <motion.div
+                      whileHover={{ scale: 1.01 }}
+                      className={`relative border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-300 ${
+                        dragActive
+                          ? 'border-primary bg-primary/10 scale-[1.02]'
+                          : 'border-border/50 hover:border-primary/40 hover:bg-primary/5'
+                      }`}
+                      onDragEnter={handleDrag}
+                      onDragLeave={handleDrag}
+                      onDragOver={handleDrag}
+                      onDrop={handleDrop}
+                    >
+                      <input
+                        type="file"
+                        accept="image/*,.dcm,.nii,.nii.gz"
+                        onChange={handleFileSelect}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                        disabled={uploading}
+                      />
+
+                      <AnimatePresence mode="wait">
+                        {!file ? (
+                          <motion.div
+                            key="empty"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="space-y-3"
+                          >
+                            <motion.div
+                              animate={{ y: [0, -8, 0] }}
+                              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                            >
+                              <FileImage className="w-14 h-14 mx-auto text-primary/60" />
+                            </motion.div>
+                            <h3 className="text-lg font-semibold">Drop your MRI scan here</h3>
+                            <p className="text-sm text-muted-foreground">or click to browse files</p>
+                            <div className="flex items-center justify-center gap-2 pt-2">
+                              {['DICOM', 'NIfTI', 'PNG', 'JPG'].map((fmt) => (
+                                <span key={fmt} className="text-[10px] px-2 py-1 rounded-full bg-muted/50 text-muted-foreground font-medium">
+                                  {fmt}
+                                </span>
+                              ))}
+                            </div>
+                          </motion.div>
+                        ) : (
+                          <motion.div
+                            key="file"
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="flex items-center justify-between p-3 bg-primary/10 rounded-xl"
+                          >
+                            <div className="flex items-center gap-3">
+                              <CheckCircle className="w-5 h-5 text-primary" />
+                              <div className="text-left">
+                                <p className="font-semibold text-sm">{file.name}</p>
+                                <p className="text-xs text-muted-foreground">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                              </div>
+                            </div>
+                            <Button variant="ghost" size="icon" onClick={removeFile} disabled={uploading} className="hover:bg-destructive/20">
+                              <X className="w-4 h-4" />
+                            </Button>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+
+                    {/* Analyze Button */}
+                    <AnimatePresence>
+                      {file && !uploading && (
+                        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                          <Button variant="neural" size="lg" className="w-full" onClick={handleAnalyze}>
+                            <Brain className="w-5 h-5 mr-2" />
+                            Analyze with AI
+                          </Button>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    {/* Progress */}
+                    <AnimatePresence>
+                      {uploading && (
+                        <motion.div
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          className="space-y-3 p-4 rounded-xl bg-muted/20 border border-border/30"
                         >
-                          <X className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="font-medium">{progressLabel}</span>
+                            <span className="text-primary font-bold">{progress}%</span>
+                          </div>
+                          <Progress value={progress} className="h-2" />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
 
-                {/* Analyze Button */}
-                {file && !uploading && (
-                  <Button 
-                    variant="neural"
-                    size="lg"
-                    className="w-full"
-                    onClick={handleAnalyze}
-                  >
-                    <Brain className="w-5 h-5 mr-2" />
-                    Analyze with AI
-                  </Button>
-                )}
-
-                {/* Progress */}
-                {uploading && (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-semibold">Processing...</span>
-                      <span className="text-primary font-bold">{progress}%</span>
-                    </div>
-                    <Progress value={progress} className="h-2" />
-                    <p className="text-sm text-muted-foreground text-center">
-                      {progress < 30 && "Uploading scan..."}
-                      {progress >= 30 && progress < 60 && "Preprocessing image..."}
-                      {progress >= 60 && progress < 90 && "AI analysis in progress..."}
-                      {progress >= 90 && "Finalizing results..."}
-                    </p>
+                    {error && (
+                      <Alert className="border-destructive/30 bg-destructive/10">
+                        <AlertCircle className="h-4 w-4 text-destructive" />
+                        <AlertDescription className="text-destructive ml-2">{error}</AlertDescription>
+                      </Alert>
+                    )}
                   </div>
-                )}
+                </Card>
+              </motion.div>
 
-                {/* Error Alert */}
-                {error && (
-                  <Alert className="border-destructive/50 bg-destructive/10">
-                    <AlertCircle className="h-4 w-4 text-destructive" />
-                    <AlertDescription className="text-destructive ml-2">
-                      {error}
-                    </AlertDescription>
-                  </Alert>
-                )}
-              </div>
-            </Card>
-
-            {/* RIGHT SIDE - Preview Section */}
-            <Card className="glass-card p-6 flex flex-col justify-center items-center overflow-y-auto">
-              {filePreview ? (
-                <div className="w-full space-y-4">
-                  <h2 className="text-2xl font-bold text-center mb-6">
-                    MRI Preview
-                  </h2>
-                  <div className="relative rounded-xl overflow-hidden border-2 border-primary/30 shadow-2xl">
-                    <img 
-                      src={filePreview} 
-                      alt="MRI Preview" 
-                      className="w-full h-auto"
-                    />
-                  </div>
-                  <p className="text-center text-sm text-muted-foreground">
-                    Ready for AI analysis
-                  </p>
-                </div>
-              ) : (
-                <div className="text-center space-y-4">
-                  <div className="w-32 h-32 mx-auto rounded-full bg-muted/20 flex items-center justify-center">
-                    <Brain className="w-16 h-16 text-muted-foreground/50" />
-                  </div>
-                  <h2 className="text-2xl font-bold text-muted-foreground">
-                    No scan selected
-                  </h2>
-                  <p className="text-muted-foreground">
-                    Upload an MRI scan to see preview
-                  </p>
-                </div>
-              )}
-            </Card>
+              {/* RIGHT: Preview */}
+              <motion.div
+                initial={{ opacity: 0, x: 40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5, delay: 0.15 }}
+              >
+                <Card className="float-card p-8 h-full flex flex-col justify-center items-center">
+                  <AnimatePresence mode="wait">
+                    {filePreview ? (
+                      <motion.div
+                        key="preview"
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="w-full space-y-4"
+                      >
+                        <h2 className="text-2xl font-bold text-center" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                          MRI Preview
+                        </h2>
+                        <div className="relative rounded-2xl overflow-hidden border border-primary/20 shadow-2xl"
+                          style={{ boxShadow: '0 8px 40px hsla(217, 91%, 60%, 0.15)' }}
+                        >
+                          <img src={filePreview} alt="MRI Preview" className="w-full h-auto" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent pointer-events-none" />
+                        </div>
+                        <p className="text-center text-sm text-muted-foreground">Ready for AI analysis</p>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="empty"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="text-center space-y-4"
+                      >
+                        <motion.div
+                          animate={{ scale: [1, 1.05, 1] }}
+                          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                          className="w-28 h-28 mx-auto rounded-2xl bg-muted/20 flex items-center justify-center border border-border/30"
+                        >
+                          <Brain className="w-12 h-12 text-muted-foreground/40" />
+                        </motion.div>
+                        <h2 className="text-xl font-bold text-muted-foreground">No scan selected</h2>
+                        <p className="text-sm text-muted-foreground/60">Upload an MRI scan to see preview</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </Card>
+              </motion.div>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Invalid Image Dialog */}
-      <AlertDialog open={showInvalidDialog} onOpenChange={setShowInvalidDialog}>
-        <AlertDialogContent className="glass-card border-destructive/50">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2 text-destructive">
-              <ShieldAlert className="w-5 h-5" />
-              Invalid Image
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-muted-foreground">
-              This image doesn't appear to be a brain MRI scan. Please upload a valid brain MRI image (grayscale medical scan) for accurate Alzheimer's disease analysis.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogAction onClick={() => setShowInvalidDialog(false)}>
-              Try Again
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+        {/* Invalid Image Dialog */}
+        <AlertDialog open={showInvalidDialog} onOpenChange={setShowInvalidDialog}>
+          <AlertDialogContent className="glass-card border-destructive/30">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="flex items-center gap-2 text-destructive">
+                <ShieldAlert className="w-5 h-5" />
+                Invalid Image
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-muted-foreground">
+                This image doesn't appear to be a brain MRI scan. Please upload a valid brain MRI image for accurate analysis.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogAction onClick={() => setShowInvalidDialog(false)}>Try Again</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+    </PageTransition>
   );
 };

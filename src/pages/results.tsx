@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { ArrowLeft, Brain as BrainIcon, Heart, Activity, Shield, Lightbulb, Apple } from 'lucide-react';
+import { ArrowLeft, Brain as BrainIcon, Heart, Activity, Shield, Lightbulb, Eye, Scan } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { NeuralBackground } from '@/components/neural-background';
+import { PageTransition } from '@/components/page-transition';
+import { FloatingOrb } from '@/components/floating-orb';
+import { motion } from 'framer-motion';
 
 interface RecommendationItem {
   title: string;
@@ -104,236 +107,246 @@ const Results = () => {
 
   useEffect(() => {
     const resultId = searchParams.get('id');
-    if (!resultId) {
-      setError('No result ID provided');
-      return;
-    }
-
+    if (!resultId) { setError('No result ID provided'); return; }
     setResults(null);
-
     const storedResults = sessionStorage.getItem('analysisResults');
     if (storedResults) {
       try {
         const parsed = JSON.parse(storedResults);
         const metrics = parsed.metrics || parsed.evaluation || {};
         const toNum = (v: any) => (v === null || v === undefined || isNaN(Number(v)) ? null : Number(v));
-
-        // Get prediction class and match to stage-specific recommendations
         const predictedClass = parsed.prediction || parsed.predicted_class || 'Normal';
         const stageRecs = recommendationsByStage[predictedClass] || recommendationsByStage['Normal'];
-
         const dynamicRecommendations: RecommendationSection[] = [
           { category: 'Physical & Mental Activities', items: stageRecs.physical },
           { category: 'Treatment Suggestions', items: stageRecs.treatment },
         ];
-
         const formatted = {
           predicted_class: predictedClass,
           description: parsed.prediction_description || '',
-          original_image: parsed.original_image
-            ? parsed.original_image.startsWith('http')
-              ? parsed.original_image
-              : `${API_BASE}${parsed.original_image}`
-            : null,
-          gradcam_image: parsed.highlighted_image
-            ? parsed.highlighted_image.startsWith('http')
-              ? parsed.highlighted_image
-              : `${API_BASE}${parsed.highlighted_image}`
-            : null,
+          original_image: parsed.original_image ? (parsed.original_image.startsWith('http') ? parsed.original_image : `${API_BASE}${parsed.original_image}`) : null,
+          gradcam_image: parsed.highlighted_image ? (parsed.highlighted_image.startsWith('http') ? parsed.highlighted_image : `${API_BASE}${parsed.highlighted_image}`) : null,
           accuracy: toNum(parsed.accuracy || metrics.accuracy),
           precision: toNum(parsed.precision || metrics.precision),
           recall: toNum(parsed.recall || metrics.sensitivity || parsed.tpr || metrics.recall),
           f1_score: toNum(parsed.f1_score || parsed.f1 || metrics.f1_score),
           clinical_recommendations: dynamicRecommendations,
         };
-
         setResults(formatted);
       } catch (err) {
         console.error('Error parsing stored results:', err);
         setError('Error loading analysis results');
       }
-    } else {
-      setError('No analysis data found');
-    }
+    } else { setError('No analysis data found'); }
   }, [searchParams]);
 
+  const metricsData = [
+    { label: 'Accuracy', value: results?.accuracy, icon: Shield, color: 'primary' },
+    { label: 'Precision', value: results?.precision, icon: Activity, color: 'secondary' },
+    { label: 'Recall', value: results?.recall, icon: BrainIcon, color: 'accent' },
+    { label: 'F1-Score', value: results?.f1_score, icon: Lightbulb, color: 'primary' },
+  ];
+
   return (
-    <div className="relative min-h-screen pt-20">
-      <NeuralBackground />
+    <PageTransition>
+      <div className="relative min-h-screen pt-20">
+        <NeuralBackground />
+        <FloatingOrb color="primary" size={400} top="5%" left="-10%" />
+        <FloatingOrb color="secondary" size={350} bottom="10%" right="-10%" delay={3} />
 
-      <div className="relative z-20 container mx-auto px-6 py-12">
-        <div className="max-w-7xl mx-auto space-y-12">
+        <div className="relative z-20 container mx-auto px-6 py-12">
+          <div className="max-w-7xl mx-auto space-y-10">
 
-          {error && (
-            <Card className="glass-card border-destructive/30">
-              <CardContent className="pt-8">
-                <div className="text-center space-y-4">
-                  <p className="text-destructive font-medium">{error}</p>
-                  <Button asChild variant="outline">
-                    <Link to="/upload">
-                      <ArrowLeft className="w-5 h-5 mr-2" />
-                      Back to Upload
-                    </Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {results && (
-            <>
-              {/* Header */}
-              <div className="text-center space-y-4">
-                <Badge className="text-xl px-6 py-3 bg-gradient-to-r from-primary/20 to-secondary/20 border-2 border-primary/40">
-                  {results.predicted_class || 'Analysis'}
-                </Badge>
-                <h1 className="text-5xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
-                  Analysis Results
-                </h1>
-                {results.description && (
-                  <p className="text-muted-foreground text-lg max-w-2xl mx-auto">{results.description}</p>
-                )}
-              </div>
-
-              {/* MRI Section */}
-              <Card className="glass-card p-8">
-                <div className="grid md:grid-cols-2 gap-8">
-                  {/* Original MRI */}
-                  <div className="space-y-4">
-                    <h2 className="text-3xl font-bold text-center">Original MRI</h2>
-                    <div className="relative rounded-xl overflow-hidden border-2 border-card-border shadow-2xl bg-black/20">
-                      {results.original_image ? (
-                        <img
-                          src={results.original_image}
-                          alt="Original MRI"
-                          className="w-full h-auto object-contain"
-                          style={{ minHeight: '400px' }}
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                            const fallback = document.createElement('div');
-                            fallback.className = 'flex items-center justify-center h-[400px] text-muted-foreground';
-                            fallback.textContent = 'Image not available';
-                            e.currentTarget.parentElement?.appendChild(fallback);
-                          }}
-                        />
-                      ) : (
-                        <div className="flex items-center justify-center h-[400px] text-muted-foreground">
-                          Original image not available
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Analyzed MRI */}
-                  <div className="space-y-4">
-                    <h2 className="text-3xl font-bold text-center">Analyzed MRI</h2>
-                    <div className="relative rounded-xl overflow-hidden border-2 border-destructive/50 shadow-2xl bg-black/20">
-                      {results.gradcam_image ? (
-                        <>
-                          <img
-                            src={results.gradcam_image}
-                            alt="Analyzed MRI with Heatmap"
-                            className="w-full h-auto object-contain"
-                            style={{ minHeight: '400px' }}
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                              const fallback = document.createElement('div');
-                              fallback.className = 'flex items-center justify-center h-[400px] text-muted-foreground';
-                              fallback.textContent = 'Analyzed image not available';
-                              e.currentTarget.parentElement?.appendChild(fallback);
-                            }}
-                          />
-                          <div className="absolute top-4 right-4 bg-destructive/90 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-semibold text-white">
-                            Affected Areas
-                          </div>
-                        </>
-                      ) : (
-                        <div className="flex items-center justify-center h-[400px] text-muted-foreground">
-                          Analyzed image not available
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Metrics */}
-                <div className="mt-8 flex flex-wrap justify-center gap-6">
-                  {[
-                    { label: 'Accuracy', value: results.accuracy, color: 'text-primary', bg: 'from-primary/10 to-primary/20', border: 'border-primary/30', icon: Shield },
-                    { label: 'Precision', value: results.precision, color: 'text-secondary', bg: 'from-secondary/10 to-secondary/20', border: 'border-secondary/30', icon: Activity },
-                    { label: 'Recall', value: results.recall, color: 'text-accent', bg: 'from-accent/10 to-accent/20', border: 'border-accent/30', icon: BrainIcon },
-                    { label: 'F1-Score', value: results.f1_score, color: 'text-primary', bg: 'from-primary/10 to-primary/20', border: 'border-primary/30', icon: Lightbulb },
-                  ].map((metric, i) => (
-                    <div key={i} className={`text-center px-8 py-4 rounded-xl bg-gradient-to-br ${metric.bg} border ${metric.border} min-w-[140px]`}>
-                      <metric.icon className={`w-5 h-5 mx-auto mb-2 ${metric.color}`} />
-                      <div className={`text-3xl font-bold ${metric.color}`}>
-                        {typeof metric.value === 'number'
-                          ? `${(metric.value <= 1 ? metric.value * 100 : metric.value).toFixed(1)}%`
-                          : 'N/A'}
-                      </div>
-                      <div className="text-xs text-muted-foreground font-semibold mt-1">{metric.label}</div>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-
-              {/* Clinical Recommendations */}
-              {results.clinical_recommendations?.map((section: RecommendationSection, idx: number) => (
-                <Card key={idx} className="glass-card">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-3 text-2xl">
-                      {section.category === 'Treatment Suggestions' ? (
-                        <Heart className="w-7 h-7 text-primary" />
-                      ) : (
-                        <BrainIcon className="w-7 h-7 text-secondary" />
-                      )}
-                      {section.category}
-                    </CardTitle>
-                    <p className="text-sm text-muted-foreground">
-                      {section.category === 'Treatment Suggestions'
-                        ? `Recommended treatments and lifestyle changes for ${results.predicted_class}`
-                        : `Activities tailored for ${results.predicted_class} to support cognitive health`}
-                    </p>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {section.items.map((item, i) => (
-                        <div key={i} className="p-4 rounded-xl bg-gradient-to-br from-muted/30 to-muted/10 border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-lg">
-                          <h4 className="font-semibold mb-2 flex items-center gap-2">
-                            {section.category === 'Physical & Mental Activities' ? (
-                              <BrainIcon className="w-4 h-4 text-secondary flex-shrink-0" />
-                            ) : (
-                              <Heart className="w-4 h-4 text-primary flex-shrink-0" />
-                            )}
-                            {item.title}
-                          </h4>
-                          <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
-                        </div>
-                      ))}
-                    </div>
+            {error && (
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+                <Card className="glass-card border-destructive/30">
+                  <CardContent className="pt-8 text-center space-y-4">
+                    <p className="text-destructive font-medium">{error}</p>
+                    <Button asChild variant="outline">
+                      <Link to="/upload"><ArrowLeft className="w-5 h-5 mr-2" />Back to Upload</Link>
+                    </Button>
                   </CardContent>
                 </Card>
-              ))}
+              </motion.div>
+            )}
 
-              {/* Re-upload */}
-              <div className="flex justify-center pt-8 pb-12">
-                <Button
-                  variant="neural"
-                  size="lg"
-                  asChild
-                  className="hover:scale-105 transition-transform duration-300"
+            {results && (
+              <>
+                {/* Header */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-center space-y-4"
                 >
-                  <Link to="/upload">
-                    <ArrowLeft className="w-5 h-5 mr-2" />
-                    Re-upload Another MRI
-                  </Link>
-                </Button>
-              </div>
-            </>
-          )}
+                  <Badge className="text-base px-5 py-2 bg-primary/10 border border-primary/30 text-primary font-semibold">
+                    {results.predicted_class || 'Analysis'}
+                  </Badge>
+                  <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
+                    style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                  >
+                    Analysis Results
+                  </h1>
+                  {results.description && (
+                    <p className="text-muted-foreground text-lg max-w-2xl mx-auto">{results.description}</p>
+                  )}
+                </motion.div>
+
+                {/* Metrics */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 }}
+                  className="grid grid-cols-2 md:grid-cols-4 gap-4"
+                >
+                  {metricsData.map((m, i) => (
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.15 + i * 0.08 }}
+                    >
+                      <div className={`neu-card p-5 text-center group hover:border-${m.color}/30 transition-all`}>
+                        <m.icon className={`w-5 h-5 mx-auto mb-2 text-${m.color}`} />
+                        <div className={`text-3xl font-bold text-${m.color}`}>
+                          {typeof m.value === 'number'
+                            ? `${(m.value <= 1 ? m.value * 100 : m.value).toFixed(1)}%`
+                            : 'N/A'}
+                        </div>
+                        <div className="text-xs text-muted-foreground font-semibold mt-1">{m.label}</div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </motion.div>
+
+                {/* MRI Images */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                >
+                  <Card className="glass-card p-8">
+                    <div className="grid md:grid-cols-2 gap-8">
+                      {/* Original */}
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-2 justify-center">
+                          <Eye className="w-5 h-5 text-muted-foreground" />
+                          <h2 className="text-xl font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Original MRI</h2>
+                        </div>
+                        <div className="relative rounded-2xl overflow-hidden border border-border/50 bg-background/30"
+                          style={{ boxShadow: '0 8px 32px hsla(0,0%,0%,0.4)' }}
+                        >
+                          {results.original_image ? (
+                            <img src={results.original_image} alt="Original MRI" className="w-full h-auto object-contain" style={{ minHeight: '350px' }}
+                              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                            />
+                          ) : (
+                            <div className="flex items-center justify-center h-[350px] text-muted-foreground">Original image not available</div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Analyzed */}
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-2 justify-center">
+                          <Scan className="w-5 h-5 text-destructive" />
+                          <h2 className="text-xl font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Analyzed MRI</h2>
+                        </div>
+                        <div className="relative rounded-2xl overflow-hidden border border-destructive/30 bg-background/30"
+                          style={{ boxShadow: '0 8px 32px hsla(0, 84%, 60%, 0.1)' }}
+                        >
+                          {results.gradcam_image ? (
+                            <>
+                              <img src={results.gradcam_image} alt="Analyzed MRI" className="w-full h-auto object-contain" style={{ minHeight: '350px' }}
+                                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                              />
+                              <div className="absolute top-3 right-3 bg-destructive/80 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-semibold text-destructive-foreground">
+                                Affected Areas
+                              </div>
+                            </>
+                          ) : (
+                            <div className="flex items-center justify-center h-[350px] text-muted-foreground">Analyzed image not available</div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                </motion.div>
+
+                {/* Recommendations */}
+                {results.clinical_recommendations?.map((section: RecommendationSection, idx: number) => (
+                  <motion.div
+                    key={idx}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 + idx * 0.1 }}
+                  >
+                    <Card className="glass-card">
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-3 text-xl" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                          {section.category === 'Treatment Suggestions' ? (
+                            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                              <Heart className="w-4 h-4 text-primary" />
+                            </div>
+                          ) : (
+                            <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
+                              <BrainIcon className="w-4 h-4 text-secondary" />
+                            </div>
+                          )}
+                          {section.category}
+                        </CardTitle>
+                        <p className="text-sm text-muted-foreground ml-11">
+                          {section.category === 'Treatment Suggestions'
+                            ? `Recommended treatments for ${results.predicted_class}`
+                            : `Activities tailored for ${results.predicted_class}`}
+                        </p>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                          {section.items.map((item, i) => (
+                            <motion.div
+                              key={i}
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: 0.4 + i * 0.05 }}
+                              className="neu-card p-4 hover:border-primary/20 transition-all duration-300"
+                            >
+                              <h4 className="font-semibold mb-2 flex items-center gap-2 text-sm">
+                                {section.category === 'Physical & Mental Activities' ? (
+                                  <BrainIcon className="w-3.5 h-3.5 text-secondary flex-shrink-0" />
+                                ) : (
+                                  <Heart className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                                )}
+                                {item.title}
+                              </h4>
+                              <p className="text-xs text-muted-foreground leading-relaxed">{item.description}</p>
+                            </motion.div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+
+                {/* Re-upload */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.6 }}
+                  className="flex justify-center pt-4 pb-12"
+                >
+                  <Button variant="neural" size="lg" asChild>
+                    <Link to="/upload" className="flex items-center gap-2">
+                      <ArrowLeft className="w-5 h-5" />
+                      Re-upload Another MRI
+                    </Link>
+                  </Button>
+                </motion.div>
+              </>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </PageTransition>
   );
 };
 
