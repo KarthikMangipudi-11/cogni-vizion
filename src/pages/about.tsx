@@ -110,7 +110,7 @@ export const AboutPage: React.FC = () => {
                       {[
                         { value: '10,247', label: 'MRI Scans', color: 'primary' },
                         { value: '5,892', label: 'Patients', color: 'secondary' },
-                        { value: '15', label: 'Institutions', color: 'accent' },
+                        { value: '4', label: 'Classes', color: 'accent' },
                         { value: '94%', label: 'Accuracy', color: 'primary' },
                       ].map((s, i) => (
                         <div key={i} className={`text-center p-3 rounded-xl bg-${s.color}/5 border border-${s.color}/10`}>
@@ -175,26 +175,27 @@ export const AboutPage: React.FC = () => {
                 <Card className="float-card h-full">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-lg">
-                      <Users className="w-5 h-5 text-primary" />
-                      <span style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Research Team</span>
+                      <Zap className="w-5 h-5 text-primary" />
+                      <span style={{ fontFamily: "'Space Grotesk', sans-serif" }}>How It Works</span>
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4 text-sm">
                     <div>
-                      <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider mb-2">Principal Investigators</h4>
+                      <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider mb-2">Pipeline Stages</h4>
                       <ul className="text-muted-foreground space-y-1 text-xs">
-                        <li>• Dr. Sarah Chen, MD, PhD - Neurology & AI</li>
-                        <li>• Prof. Michael Rodriguez - Computer Science</li>
-                        <li>• Dr. Emily Zhang - Medical Imaging</li>
+                        <li>• Upload a structural brain MRI scan</li>
+                        <li>• Image preprocessing & normalization</li>
+                        <li>• CNN extracts spatial features from slices</li>
+                        <li>• LSTM captures sequential patterns across slices</li>
                       </ul>
                     </div>
                     <div>
-                      <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider mb-2">Collaborating Institutions</h4>
+                      <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider mb-2">Output</h4>
                       <ul className="text-muted-foreground space-y-1 text-xs">
-                        <li>• Stanford Medical Center</li>
-                        <li>• Mayo Clinic</li>
-                        <li>• MIT CSAIL</li>
-                        <li>• Johns Hopkins Radiology</li>
+                        <li>• Classification: Normal, MCI, Moderate, Severe</li>
+                        <li>• Confidence scores per class</li>
+                        <li>• Grad-CAM heatmap visualization</li>
+                        <li>• Personalized activity & treatment suggestions</li>
                       </ul>
                     </div>
                   </CardContent>
