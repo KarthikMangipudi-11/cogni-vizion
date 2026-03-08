@@ -88,36 +88,19 @@ class ImprovedGradCAM:
         heatmap = tf.clip_by_value(heatmap, 0.0, 1.0)
         return heatmap.numpy()
 
-    def create_overlay(self, original, heatmap, alpha=0.6):
-        """Overlay only the affected (high-activation) areas in red on the original image."""
+    def create_overlay(self, original, heatmap, alpha=0.4):
+        """Standard Grad-CAM heatmap overlay using JET colormap."""
         h, w = original.shape[:2]
         heatmap_resized = cv2.resize(heatmap, (w, h))
+        heatmap_uint8 = np.uint8(255 * heatmap_resized)
+        heatmap_colored = cv2.applyColorMap(heatmap_uint8, cv2.COLORMAP_JET)
 
-        # Convert original to BGR color
         if original.ndim == 2:
             original_colored = cv2.cvtColor(original.astype(np.uint8), cv2.COLOR_GRAY2BGR)
         else:
             original_colored = original.astype(np.uint8).copy()
 
-        # Only highlight areas above threshold (affected regions)
-        threshold = 0.35
-        mask = heatmap_resized > threshold
-
-        # Create red-only highlight: intensity proportional to heatmap value
-        red_overlay = np.zeros_like(original_colored)
-        intensity = np.clip((heatmap_resized - threshold) / (1.0 - threshold + 1e-8), 0, 1)
-        red_overlay[:, :, 2] = np.uint8(255 * intensity)  # Red channel (BGR)
-        red_overlay[:, :, 1] = np.uint8(30 * intensity)   # Slight orange tint
-        red_overlay[:, :, 0] = 0                           # No blue
-
-        # Blend only in affected areas, keep original elsewhere
-        overlay = original_colored.copy()
-        mask_3d = np.stack([mask] * 3, axis=-1)
-        overlay = np.where(
-            mask_3d,
-            cv2.addWeighted(original_colored, 1 - alpha, red_overlay, alpha, 0),
-            original_colored
-        )
+        overlay = cv2.addWeighted(original_colored, 1 - alpha, heatmap_colored, alpha, 0)
         return overlay
 
 # ------------------------------
