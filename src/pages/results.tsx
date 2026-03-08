@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { NeuralBackground } from '@/components/neural-background';
 import { PageTransition } from '@/components/page-transition';
 import { FloatingOrb } from '@/components/floating-orb';
+import { TiltCard } from '@/components/tilt-card';
 import { motion } from 'framer-motion';
 
 interface RecommendationItem {
@@ -141,10 +142,10 @@ const Results = () => {
   }, [searchParams]);
 
   const metricsData = [
-    { label: 'Accuracy', value: results?.accuracy, icon: Shield, color: 'primary' },
-    { label: 'Precision', value: results?.precision, icon: Activity, color: 'secondary' },
-    { label: 'Recall', value: results?.recall, icon: BrainIcon, color: 'accent' },
-    { label: 'F1-Score', value: results?.f1_score, icon: Lightbulb, color: 'primary' },
+    { label: 'Accuracy', value: results?.accuracy, icon: Shield, color: 'primary', glow: '217 91% 60%' },
+    { label: 'Precision', value: results?.precision, icon: Activity, color: 'secondary', glow: '178 100% 40%' },
+    { label: 'Recall', value: results?.recall, icon: BrainIcon, color: 'accent', glow: '270 80% 60%' },
+    { label: 'F1-Score', value: results?.f1_score, icon: Lightbulb, color: 'primary', glow: '217 91% 60%' },
   ];
 
   return (
@@ -178,9 +179,11 @@ const Results = () => {
                   animate={{ opacity: 1, y: 0 }}
                   className="text-center space-y-4"
                 >
-                  <Badge className="text-base px-5 py-2 bg-primary/10 border border-primary/30 text-primary font-semibold">
-                    {results.predicted_class || 'Analysis'}
-                  </Badge>
+                  <motion.div whileHover={{ scale: 1.08 }}>
+                    <Badge className="text-base px-5 py-2 bg-primary/10 border border-primary/30 text-primary font-semibold cursor-default">
+                      {results.predicted_class || 'Analysis'}
+                    </Badge>
+                  </motion.div>
                   <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
                     style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                   >
@@ -205,15 +208,19 @@ const Results = () => {
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ delay: 0.15 + i * 0.08 }}
                     >
-                      <div className={`neu-card p-5 text-center group hover:border-${m.color}/30 transition-all`}>
-                        <m.icon className={`w-5 h-5 mx-auto mb-2 text-${m.color}`} />
-                        <div className={`text-3xl font-bold text-${m.color}`}>
-                          {typeof m.value === 'number'
-                            ? `${(m.value <= 1 ? m.value * 100 : m.value).toFixed(1)}%`
-                            : 'N/A'}
+                      <TiltCard glowColor={m.glow} tiltAmount={12} scale={1.04}>
+                        <div className={`neu-card p-5 text-center group hover:border-${m.color}/30 transition-all`}>
+                          <motion.div whileHover={{ scale: 1.2, rotate: 10 }}>
+                            <m.icon className={`w-5 h-5 mx-auto mb-2 text-${m.color}`} />
+                          </motion.div>
+                          <div className={`text-3xl font-bold text-${m.color}`}>
+                            {typeof m.value === 'number'
+                              ? `${(m.value <= 1 ? m.value * 100 : m.value).toFixed(1)}%`
+                              : 'N/A'}
+                          </div>
+                          <div className="text-xs text-muted-foreground font-semibold mt-1">{m.label}</div>
                         </div>
-                        <div className="text-xs text-muted-foreground font-semibold mt-1">{m.label}</div>
-                      </div>
+                      </TiltCard>
                     </motion.div>
                   ))}
                 </motion.div>
@@ -224,52 +231,65 @@ const Results = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
                 >
-                  <Card className="glass-card p-8">
-                    <div className="grid md:grid-cols-2 gap-8">
-                      {/* Original */}
-                      <div className="space-y-4">
-                        <div className="flex items-center gap-2 justify-center">
-                          <Eye className="w-5 h-5 text-muted-foreground" />
-                          <h2 className="text-xl font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Original MRI</h2>
-                        </div>
-                        <div className="relative rounded-2xl overflow-hidden border border-border/50 bg-background/30"
-                          style={{ boxShadow: '0 8px 32px hsla(0,0%,0%,0.4)' }}
-                        >
-                          {results.original_image ? (
-                            <img src={results.original_image} alt="Original MRI" className="w-full h-auto object-contain" style={{ minHeight: '350px' }}
-                              onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                            />
-                          ) : (
-                            <div className="flex items-center justify-center h-[350px] text-muted-foreground">Original image not available</div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Analyzed */}
-                      <div className="space-y-4">
-                        <div className="flex items-center gap-2 justify-center">
-                          <Scan className="w-5 h-5 text-destructive" />
-                          <h2 className="text-xl font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Analyzed MRI</h2>
-                        </div>
-                        <div className="relative rounded-2xl overflow-hidden border border-destructive/30 bg-background/30"
-                          style={{ boxShadow: '0 8px 32px hsla(0, 84%, 60%, 0.1)' }}
-                        >
-                          {results.gradcam_image ? (
-                            <>
-                              <img src={results.gradcam_image} alt="Analyzed MRI" className="w-full h-auto object-contain" style={{ minHeight: '350px' }}
+                  <TiltCard glowColor="217 91% 60%" tiltAmount={3}>
+                    <Card className="glass-card p-8">
+                      <div className="grid md:grid-cols-2 gap-8">
+                        {/* Original */}
+                        <div className="space-y-4">
+                          <div className="flex items-center gap-2 justify-center">
+                            <Eye className="w-5 h-5 text-muted-foreground" />
+                            <h2 className="text-xl font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Original MRI</h2>
+                          </div>
+                          <motion.div
+                            whileHover={{ scale: 1.02 }}
+                            className="relative rounded-2xl overflow-hidden border border-border/50 bg-background/30"
+                            style={{ boxShadow: '0 8px 32px hsla(0,0%,0%,0.4)' }}
+                          >
+                            {results.original_image ? (
+                              <img src={results.original_image} alt="Original MRI" className="w-full h-auto object-contain" style={{ minHeight: '350px' }}
                                 onError={(e) => { e.currentTarget.style.display = 'none'; }}
                               />
-                              <div className="absolute top-3 right-3 bg-destructive/80 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-semibold text-destructive-foreground">
-                                Affected Areas
-                              </div>
-                            </>
-                          ) : (
-                            <div className="flex items-center justify-center h-[350px] text-muted-foreground">Analyzed image not available</div>
-                          )}
+                            ) : (
+                              <div className="flex items-center justify-center h-[350px] text-muted-foreground">Original image not available</div>
+                            )}
+                          </motion.div>
+                        </div>
+
+                        {/* Analyzed */}
+                        <div className="space-y-4">
+                          <div className="flex items-center gap-2 justify-center">
+                            <Scan className="w-5 h-5 text-destructive" />
+                            <h2 className="text-xl font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Analyzed MRI</h2>
+                          </div>
+                          <motion.div
+                            whileHover={{ scale: 1.02 }}
+                            className="relative rounded-2xl overflow-hidden border border-destructive/30 bg-background/30"
+                            style={{ boxShadow: '0 8px 32px hsla(0, 84%, 60%, 0.1)' }}
+                          >
+                            {results.gradcam_image ? (
+                              <>
+                                <img src={results.gradcam_image} alt="Analyzed MRI" className="w-full h-auto object-contain" style={{ minHeight: '350px' }}
+                                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                />
+                                <motion.div
+                                  initial={{ opacity: 0, x: 20 }}
+                                  animate={{ opacity: 1, x: 0 }}
+                                  className="absolute top-3 right-3 bg-destructive/80 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-semibold text-destructive-foreground"
+                                >
+                                  Affected Areas (Red)
+                                </motion.div>
+                              </>
+                            ) : (
+                              <div className="flex items-center justify-center h-[350px] text-muted-foreground">Analyzed image not available</div>
+                            )}
+                          </motion.div>
+                          <p className="text-xs text-muted-foreground text-center">
+                            Only Alzheimer's-affected regions are highlighted in red. Unaffected areas remain unchanged.
+                          </p>
                         </div>
                       </div>
-                    </div>
-                  </Card>
+                    </Card>
+                  </TiltCard>
                 </motion.div>
 
                 {/* Recommendations */}
@@ -280,50 +300,53 @@ const Results = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 + idx * 0.1 }}
                   >
-                    <Card className="glass-card">
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-3 text-xl" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                          {section.category === 'Treatment Suggestions' ? (
-                            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                              <Heart className="w-4 h-4 text-primary" />
-                            </div>
-                          ) : (
-                            <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
-                              <BrainIcon className="w-4 h-4 text-secondary" />
-                            </div>
-                          )}
-                          {section.category}
-                        </CardTitle>
-                        <p className="text-sm text-muted-foreground ml-11">
-                          {section.category === 'Treatment Suggestions'
-                            ? `Recommended treatments for ${results.predicted_class}`
-                            : `Activities tailored for ${results.predicted_class}`}
-                        </p>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                          {section.items.map((item, i) => (
-                            <motion.div
-                              key={i}
-                              initial={{ opacity: 0, y: 10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: 0.4 + i * 0.05 }}
-                              className="neu-card p-4 hover:border-primary/20 transition-all duration-300"
-                            >
-                              <h4 className="font-semibold mb-2 flex items-center gap-2 text-sm">
-                                {section.category === 'Physical & Mental Activities' ? (
-                                  <BrainIcon className="w-3.5 h-3.5 text-secondary flex-shrink-0" />
-                                ) : (
-                                  <Heart className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                                )}
-                                {item.title}
-                              </h4>
-                              <p className="text-xs text-muted-foreground leading-relaxed">{item.description}</p>
-                            </motion.div>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
+                    <TiltCard glowColor={idx === 0 ? '178 100% 40%' : '217 91% 60%'} tiltAmount={3}>
+                      <Card className="glass-card">
+                        <CardHeader>
+                          <CardTitle className="flex items-center gap-3 text-xl" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                            {section.category === 'Treatment Suggestions' ? (
+                              <motion.div whileHover={{ scale: 1.15, rotate: 10 }} className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                                <Heart className="w-4 h-4 text-primary" />
+                              </motion.div>
+                            ) : (
+                              <motion.div whileHover={{ scale: 1.15, rotate: -10 }} className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
+                                <BrainIcon className="w-4 h-4 text-secondary" />
+                              </motion.div>
+                            )}
+                            {section.category}
+                          </CardTitle>
+                          <p className="text-sm text-muted-foreground ml-11">
+                            {section.category === 'Treatment Suggestions'
+                              ? `Recommended treatments for ${results.predicted_class}`
+                              : `Activities tailored for ${results.predicted_class}`}
+                          </p>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {section.items.map((item, i) => (
+                              <motion.div
+                                key={i}
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.4 + i * 0.05 }}
+                                whileHover={{ y: -4, scale: 1.02 }}
+                                className="neu-card p-4 hover:border-primary/20 transition-all duration-300 cursor-default"
+                              >
+                                <h4 className="font-semibold mb-2 flex items-center gap-2 text-sm">
+                                  {section.category === 'Physical & Mental Activities' ? (
+                                    <BrainIcon className="w-3.5 h-3.5 text-secondary flex-shrink-0" />
+                                  ) : (
+                                    <Heart className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                                  )}
+                                  {item.title}
+                                </h4>
+                                <p className="text-xs text-muted-foreground leading-relaxed">{item.description}</p>
+                              </motion.div>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </TiltCard>
                   </motion.div>
                 ))}
 

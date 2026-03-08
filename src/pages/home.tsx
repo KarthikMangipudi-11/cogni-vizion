@@ -2,10 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Brain, Upload, Zap, Shield, BarChart3, ArrowRight, Info, Sparkles, Activity } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { NeuralBackground } from '@/components/neural-background';
 import { PageTransition } from '@/components/page-transition';
 import { FloatingOrb } from '@/components/floating-orb';
+import { TiltCard } from '@/components/tilt-card';
 import { motion } from 'framer-motion';
 
 const fadeUp = (delay = 0) => ({
@@ -20,18 +21,21 @@ const features = [
     title: 'Hybrid CNN-LSTM',
     desc: 'Advanced neural network combining spatial and temporal analysis for maximum accuracy.',
     color: 'primary' as const,
+    glow: '217 91% 60%',
   },
   {
     icon: Shield,
     title: '94% Accuracy',
     desc: 'Validated on extensive clinical datasets, outperforming traditional diagnostic methods.',
     color: 'secondary' as const,
+    glow: '178 100% 40%',
   },
   {
     icon: BarChart3,
     title: 'Detailed Reports',
     desc: 'Comprehensive analysis with confidence scores, heatmaps, and clinical recommendations.',
     color: 'accent' as const,
+    glow: '270 80% 60%',
   },
 ];
 
@@ -55,10 +59,13 @@ export const HomePage: React.FC = () => {
         <section className="relative z-20 pt-32 pb-24 px-6">
           <div className="container mx-auto text-center max-w-5xl">
             <motion.div {...fadeUp(0)}>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-8">
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-8 cursor-default"
+              >
                 <Sparkles className="w-4 h-4 text-primary" />
                 <span className="text-sm font-medium text-primary">AI-Powered Diagnostics</span>
-              </div>
+              </motion.div>
             </motion.div>
 
             <motion.h1
@@ -104,28 +111,31 @@ export const HomePage: React.FC = () => {
         {/* Stats bar */}
         <section className="relative z-20 px-6 pb-20">
           <div className="container mx-auto max-w-4xl">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="glass-card p-6 grid grid-cols-2 md:grid-cols-4 gap-6"
-            >
-              {stats.map((s, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className="text-center"
-                >
-                  <s.icon className="w-5 h-5 mx-auto mb-2 text-primary" />
-                  <div className="text-2xl md:text-3xl font-bold text-foreground">{s.value}</div>
-                  <div className="text-xs text-muted-foreground font-medium">{s.label}</div>
-                </motion.div>
-              ))}
-            </motion.div>
+            <TiltCard glowColor="217 91% 60%" tiltAmount={5}>
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+                className="glass-card p-6 grid grid-cols-2 md:grid-cols-4 gap-6"
+              >
+                {stats.map((s, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.1 }}
+                    whileHover={{ scale: 1.08, y: -4 }}
+                    className="text-center cursor-default"
+                  >
+                    <s.icon className="w-5 h-5 mx-auto mb-2 text-primary" />
+                    <div className="text-2xl md:text-3xl font-bold text-foreground">{s.value}</div>
+                    <div className="text-xs text-muted-foreground font-medium">{s.label}</div>
+                  </motion.div>
+                ))}
+              </motion.div>
+            </TiltCard>
           </div>
         </section>
 
@@ -157,18 +167,21 @@ export const HomePage: React.FC = () => {
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.15 }}
                 >
-                  <Card className="float-card h-full group">
-                    <CardHeader>
-                      <motion.div
-                        whileHover={{ scale: 1.1, rotate: 5 }}
-                        className={`w-12 h-12 rounded-xl bg-${f.color}/10 flex items-center justify-center mb-4`}
-                      >
-                        <f.icon className={`w-6 h-6 text-${f.color}`} />
-                      </motion.div>
-                      <CardTitle className={`text-${f.color}`}>{f.title}</CardTitle>
-                      <CardDescription>{f.desc}</CardDescription>
-                    </CardHeader>
-                  </Card>
+                  <TiltCard glowColor={f.glow} tiltAmount={10}>
+                    <Card className="glass-card h-full group">
+                      <CardHeader>
+                        <motion.div
+                          whileHover={{ scale: 1.15, rotate: 8 }}
+                          transition={{ type: 'spring', stiffness: 400 }}
+                          className={`w-12 h-12 rounded-xl bg-${f.color}/10 flex items-center justify-center mb-4 border border-${f.color}/20`}
+                        >
+                          <f.icon className={`w-6 h-6 text-${f.color}`} />
+                        </motion.div>
+                        <CardTitle className={`text-${f.color}`}>{f.title}</CardTitle>
+                        <CardDescription>{f.desc}</CardDescription>
+                      </CardHeader>
+                    </Card>
+                  </TiltCard>
                 </motion.div>
               ))}
             </div>
@@ -178,31 +191,33 @@ export const HomePage: React.FC = () => {
         {/* CTA */}
         <section className="relative z-20 py-20 px-6 pb-32">
           <div className="container mx-auto text-center max-w-4xl">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              className="neu-card p-12 relative overflow-hidden"
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5" />
-              <div className="relative z-10">
-                <h2 className="text-3xl md:text-4xl font-bold mb-6 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                >
-                  Ready to Get Started?
-                </h2>
-                <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-                  Upload your MRI scan now and receive a comprehensive AI-powered analysis within seconds.
-                </p>
-                <Button variant="neural" size="lg" asChild>
-                  <Link to="/upload" className="flex items-center gap-2">
-                    <Upload className="w-5 h-5" />
-                    <span>Begin Analysis</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </Button>
-              </div>
-            </motion.div>
+            <TiltCard glowColor="217 91% 60%" tiltAmount={4}>
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                className="neu-card p-12 relative overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5" />
+                <div className="relative z-10">
+                  <h2 className="text-3xl md:text-4xl font-bold mb-6 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent"
+                    style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                  >
+                    Ready to Get Started?
+                  </h2>
+                  <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
+                    Upload your MRI scan now and receive a comprehensive AI-powered analysis within seconds.
+                  </p>
+                  <Button variant="neural" size="lg" asChild>
+                    <Link to="/upload" className="flex items-center gap-2">
+                      <Upload className="w-5 h-5" />
+                      <span>Begin Analysis</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </Button>
+                </div>
+              </motion.div>
+            </TiltCard>
           </div>
         </section>
       </div>
