@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { NeuralBackground } from '@/components/neural-background';
 import { PageTransition } from '@/components/page-transition';
 import { FloatingOrb } from '@/components/floating-orb';
+import { TiltCard } from '@/components/tilt-card';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -168,129 +169,138 @@ export const UploadPage: React.FC = () => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5 }}
               >
-                <Card className="float-card p-8 h-full flex flex-col justify-center">
-                  <div className="space-y-6">
-                    <div>
-                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-4">
-                        <Cpu className="w-3.5 h-3.5 text-primary" />
-                        <span className="text-xs font-medium text-primary">AI-Powered Analysis</span>
+                <TiltCard glowColor="217 91% 60%" tiltAmount={6}>
+                  <Card className="glass-card p-8 h-full flex flex-col justify-center">
+                    <div className="space-y-6">
+                      <div>
+                        <motion.div
+                          whileHover={{ scale: 1.05 }}
+                          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-4 cursor-default"
+                        >
+                          <Cpu className="w-3.5 h-3.5 text-primary" />
+                          <span className="text-xs font-medium text-primary">AI-Powered Analysis</span>
+                        </motion.div>
+                        <h1 className="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
+                          style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                        >
+                          Upload MRI Scan
+                        </h1>
+                        <p className="text-muted-foreground">
+                          Upload a brain MRI scan for instant AI-powered Alzheimer's disease analysis with detailed heatmap visualization.
+                        </p>
                       </div>
-                      <h1 className="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
-                        style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+
+                      {/* Drop Zone */}
+                      <motion.div
+                        whileHover={{ scale: 1.01, boxShadow: '0 0 30px hsl(217 91% 60% / 0.15)' }}
+                        className={`relative border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-300 ${
+                          dragActive
+                            ? 'border-primary bg-primary/10 scale-[1.02]'
+                            : 'border-border/50 hover:border-primary/40 hover:bg-primary/5'
+                        }`}
+                        onDragEnter={handleDrag}
+                        onDragLeave={handleDrag}
+                        onDragOver={handleDrag}
+                        onDrop={handleDrop}
                       >
-                        Upload MRI Scan
-                      </h1>
-                      <p className="text-muted-foreground">
-                        Upload a brain MRI scan for instant AI-powered Alzheimer's disease analysis with detailed heatmap visualization.
-                      </p>
-                    </div>
+                        <input
+                          type="file"
+                          accept="image/*,.dcm,.nii,.nii.gz"
+                          onChange={handleFileSelect}
+                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                          disabled={uploading}
+                        />
 
-                    {/* Drop Zone */}
-                    <motion.div
-                      whileHover={{ scale: 1.01 }}
-                      className={`relative border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-300 ${
-                        dragActive
-                          ? 'border-primary bg-primary/10 scale-[1.02]'
-                          : 'border-border/50 hover:border-primary/40 hover:bg-primary/5'
-                      }`}
-                      onDragEnter={handleDrag}
-                      onDragLeave={handleDrag}
-                      onDragOver={handleDrag}
-                      onDrop={handleDrop}
-                    >
-                      <input
-                        type="file"
-                        accept="image/*,.dcm,.nii,.nii.gz"
-                        onChange={handleFileSelect}
-                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                        disabled={uploading}
-                      />
-
-                      <AnimatePresence mode="wait">
-                        {!file ? (
-                          <motion.div
-                            key="empty"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="space-y-3"
-                          >
+                        <AnimatePresence mode="wait">
+                          {!file ? (
                             <motion.div
-                              animate={{ y: [0, -8, 0] }}
-                              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                              key="empty"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              className="space-y-3"
                             >
-                              <FileImage className="w-14 h-14 mx-auto text-primary/60" />
-                            </motion.div>
-                            <h3 className="text-lg font-semibold">Drop your MRI scan here</h3>
-                            <p className="text-sm text-muted-foreground">or click to browse files</p>
-                            <div className="flex items-center justify-center gap-2 pt-2">
-                              {['DICOM', 'NIfTI', 'PNG', 'JPG'].map((fmt) => (
-                                <span key={fmt} className="text-[10px] px-2 py-1 rounded-full bg-muted/50 text-muted-foreground font-medium">
-                                  {fmt}
-                                </span>
-                              ))}
-                            </div>
-                          </motion.div>
-                        ) : (
-                          <motion.div
-                            key="file"
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="flex items-center justify-between p-3 bg-primary/10 rounded-xl"
-                          >
-                            <div className="flex items-center gap-3">
-                              <CheckCircle className="w-5 h-5 text-primary" />
-                              <div className="text-left">
-                                <p className="font-semibold text-sm">{file.name}</p>
-                                <p className="text-xs text-muted-foreground">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                              <motion.div
+                                animate={{ y: [0, -8, 0] }}
+                                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                              >
+                                <FileImage className="w-14 h-14 mx-auto text-primary/60" />
+                              </motion.div>
+                              <h3 className="text-lg font-semibold">Drop your MRI scan here</h3>
+                              <p className="text-sm text-muted-foreground">or click to browse files</p>
+                              <div className="flex items-center justify-center gap-2 pt-2">
+                                {['DICOM', 'NIfTI', 'PNG', 'JPG'].map((fmt) => (
+                                  <motion.span
+                                    key={fmt}
+                                    whileHover={{ scale: 1.1, y: -2 }}
+                                    className="text-[10px] px-2 py-1 rounded-full bg-muted/50 text-muted-foreground font-medium cursor-default"
+                                  >
+                                    {fmt}
+                                  </motion.span>
+                                ))}
                               </div>
-                            </div>
-                            <Button variant="ghost" size="icon" onClick={removeFile} disabled={uploading} className="hover:bg-destructive/20">
-                              <X className="w-4 h-4" />
+                            </motion.div>
+                          ) : (
+                            <motion.div
+                              key="file"
+                              initial={{ opacity: 0, scale: 0.9 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0 }}
+                              className="flex items-center justify-between p-3 bg-primary/10 rounded-xl"
+                            >
+                              <div className="flex items-center gap-3">
+                                <CheckCircle className="w-5 h-5 text-primary" />
+                                <div className="text-left">
+                                  <p className="font-semibold text-sm">{file.name}</p>
+                                  <p className="text-xs text-muted-foreground">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                                </div>
+                              </div>
+                              <Button variant="ghost" size="icon" onClick={removeFile} disabled={uploading} className="hover:bg-destructive/20">
+                                <X className="w-4 h-4" />
+                              </Button>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </motion.div>
+
+                      {/* Analyze Button */}
+                      <AnimatePresence>
+                        {file && !uploading && (
+                          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                            <Button variant="neural" size="lg" className="w-full" onClick={handleAnalyze}>
+                              <Brain className="w-5 h-5 mr-2" />
+                              Analyze with AI
                             </Button>
                           </motion.div>
                         )}
                       </AnimatePresence>
-                    </motion.div>
 
-                    {/* Analyze Button */}
-                    <AnimatePresence>
-                      {file && !uploading && (
-                        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                          <Button variant="neural" size="lg" className="w-full" onClick={handleAnalyze}>
-                            <Brain className="w-5 h-5 mr-2" />
-                            Analyze with AI
-                          </Button>
-                        </motion.div>
+                      {/* Progress */}
+                      <AnimatePresence>
+                        {uploading && (
+                          <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="space-y-3 p-4 rounded-xl bg-muted/20 border border-border/30"
+                          >
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="font-medium">{progressLabel}</span>
+                              <span className="text-primary font-bold">{progress}%</span>
+                            </div>
+                            <Progress value={progress} className="h-2" />
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+
+                      {error && (
+                        <Alert className="border-destructive/30 bg-destructive/10">
+                          <AlertCircle className="h-4 w-4 text-destructive" />
+                          <AlertDescription className="text-destructive ml-2">{error}</AlertDescription>
+                        </Alert>
                       )}
-                    </AnimatePresence>
-
-                    {/* Progress */}
-                    <AnimatePresence>
-                      {uploading && (
-                        <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          className="space-y-3 p-4 rounded-xl bg-muted/20 border border-border/30"
-                        >
-                          <div className="flex items-center justify-between text-sm">
-                            <span className="font-medium">{progressLabel}</span>
-                            <span className="text-primary font-bold">{progress}%</span>
-                          </div>
-                          <Progress value={progress} className="h-2" />
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-
-                    {error && (
-                      <Alert className="border-destructive/30 bg-destructive/10">
-                        <AlertCircle className="h-4 w-4 text-destructive" />
-                        <AlertDescription className="text-destructive ml-2">{error}</AlertDescription>
-                      </Alert>
-                    )}
-                  </div>
-                </Card>
+                    </div>
+                  </Card>
+                </TiltCard>
               </motion.div>
 
               {/* RIGHT: Preview */}
@@ -299,48 +309,53 @@ export const UploadPage: React.FC = () => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, delay: 0.15 }}
               >
-                <Card className="float-card p-8 h-full flex flex-col justify-center items-center">
-                  <AnimatePresence mode="wait">
-                    {filePreview ? (
-                      <motion.div
-                        key="preview"
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="w-full space-y-4"
-                      >
-                        <h2 className="text-2xl font-bold text-center" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                          MRI Preview
-                        </h2>
-                        <div className="relative rounded-2xl overflow-hidden border border-primary/20 shadow-2xl"
-                          style={{ boxShadow: '0 8px 40px hsla(217, 91%, 60%, 0.15)' }}
-                        >
-                          <img src={filePreview} alt="MRI Preview" className="w-full h-auto" />
-                          <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent pointer-events-none" />
-                        </div>
-                        <p className="text-center text-sm text-muted-foreground">Ready for AI analysis</p>
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        key="empty"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="text-center space-y-4"
-                      >
+                <TiltCard glowColor="178 100% 40%" tiltAmount={6}>
+                  <Card className="glass-card p-8 h-full flex flex-col justify-center items-center">
+                    <AnimatePresence mode="wait">
+                      {filePreview ? (
                         <motion.div
-                          animate={{ scale: [1, 1.05, 1] }}
-                          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                          className="w-28 h-28 mx-auto rounded-2xl bg-muted/20 flex items-center justify-center border border-border/30"
+                          key="preview"
+                          initial={{ opacity: 0, scale: 0.9 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0 }}
+                          className="w-full space-y-4"
                         >
-                          <Brain className="w-12 h-12 text-muted-foreground/40" />
+                          <h2 className="text-2xl font-bold text-center" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                            MRI Preview
+                          </h2>
+                          <motion.div
+                            whileHover={{ scale: 1.02 }}
+                            className="relative rounded-2xl overflow-hidden border border-primary/20 shadow-2xl"
+                            style={{ boxShadow: '0 8px 40px hsla(217, 91%, 60%, 0.15)' }}
+                          >
+                            <img src={filePreview} alt="MRI Preview" className="w-full h-auto" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent pointer-events-none" />
+                          </motion.div>
+                          <p className="text-center text-sm text-muted-foreground">Ready for AI analysis</p>
                         </motion.div>
-                        <h2 className="text-xl font-bold text-muted-foreground">No scan selected</h2>
-                        <p className="text-sm text-muted-foreground/60">Upload an MRI scan to see preview</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </Card>
+                      ) : (
+                        <motion.div
+                          key="empty"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          className="text-center space-y-4"
+                        >
+                          <motion.div
+                            animate={{ scale: [1, 1.05, 1], rotateY: [0, 180, 360] }}
+                            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+                            className="w-28 h-28 mx-auto rounded-2xl bg-muted/20 flex items-center justify-center border border-border/30"
+                            style={{ transformStyle: 'preserve-3d' }}
+                          >
+                            <Brain className="w-12 h-12 text-muted-foreground/40" />
+                          </motion.div>
+                          <h2 className="text-xl font-bold text-muted-foreground">No scan selected</h2>
+                          <p className="text-sm text-muted-foreground/60">Upload an MRI scan to see preview</p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </Card>
+                </TiltCard>
               </motion.div>
             </div>
           </div>

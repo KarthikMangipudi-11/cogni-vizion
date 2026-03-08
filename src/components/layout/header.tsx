@@ -25,8 +25,9 @@ export const Header: React.FC = () => {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3 group">
             <motion.div
-              whileHover={{ rotate: 15, scale: 1.1 }}
-              transition={{ type: 'spring', stiffness: 300 }}
+              whileHover={{ rotate: 15, scale: 1.15, boxShadow: '0 8px 30px hsl(217 91% 60% / 0.5)' }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 15 }}
               className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg"
               style={{ boxShadow: '0 4px 20px hsl(217 91% 60% / 0.3)' }}
             >
