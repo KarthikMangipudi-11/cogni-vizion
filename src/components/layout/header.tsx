@@ -18,6 +18,7 @@ export const Header: React.FC = () => {
     <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-2xl border-b border-border/40"
       style={{
         background: 'linear-gradient(180deg, hsla(224, 30%, 4%, 0.92) 0%, hsla(224, 30%, 3%, 0.85) 100%)',
+        boxShadow: '0 8px 32px hsla(0, 0%, 0%, 0.3), 0 0 60px hsla(217, 91%, 60%, 0.03)',
       }}
     >
       <div className="container mx-auto px-6 py-3">
