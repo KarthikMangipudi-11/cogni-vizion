@@ -113,16 +113,43 @@
       0 4px 24px -4px hsla(var(--primary), 0.08),
       0 1px 2px hsla(0, 0%, 0%, 0.3),
       inset 0 1px 0 hsla(var(--foreground), 0.04);
-    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: perspective(1000px) translateZ(0);
+    transform-style: preserve-3d;
+  }
+
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 40%,
+      hsla(var(--primary), 0.06) 45%,
+      hsla(var(--secondary), 0.06) 50%,
+      hsla(var(--accent), 0.06) 55%,
+      transparent 60%
+    );
+    background-size: 250% 100%;
+    animation: holo-sweep 6s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .glass-card:hover::before {
+    opacity: 1;
   }
 
   .glass-card:hover {
-    border-color: hsla(var(--primary), 0.18);
+    border-color: hsla(var(--primary), 0.22);
     box-shadow:
-      0 8px 40px -8px hsla(var(--primary), 0.15),
-      0 2px 4px hsla(0, 0%, 0%, 0.4),
-      inset 0 1px 0 hsla(var(--foreground), 0.06);
-    transform: translateY(-2px);
+      0 20px 50px -10px hsla(var(--primary), 0.18),
+      0 8px 16px hsla(0, 0%, 0%, 0.4),
+      0 0 40px hsla(var(--primary), 0.06),
+      inset 0 1px 0 hsla(var(--foreground), 0.08);
+    transform: perspective(1000px) translateZ(10px) translateY(-4px);
   }
 
   /* Neumorphic card variant */
@@ -134,26 +161,30 @@
       -4px -4px 16px hsla(var(--primary), 0.06),
       inset 0 1px 0 hsla(var(--foreground), 0.04);
     border: 1px solid hsla(var(--border), 0.5);
-    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: perspective(1000px) translateZ(0);
+    transform-style: preserve-3d;
   }
 
   .neu-card:hover {
     box-shadow:
-      12px 12px 32px hsla(0, 0%, 0%, 0.6),
-      -6px -6px 20px hsla(var(--primary), 0.1),
-      inset 0 1px 0 hsla(var(--foreground), 0.06);
-    transform: translateY(-3px);
+      14px 14px 40px hsla(0, 0%, 0%, 0.6),
+      -8px -8px 24px hsla(var(--primary), 0.12),
+      0 0 50px hsla(var(--primary), 0.05),
+      inset 0 1px 0 hsla(var(--foreground), 0.08);
+    transform: perspective(1000px) translateZ(15px) translateY(-4px);
+    border-color: hsla(var(--primary), 0.15);
   }
 
   /* Floating 3D card */
   .float-card {
     @apply glass-card;
-    transform: perspective(1200px) rotateX(2deg) rotateY(0deg);
+    transform: perspective(1200px) rotateX(2deg) rotateY(0deg) translateZ(0);
     transform-style: preserve-3d;
   }
 
   .float-card:hover {
-    transform: perspective(1200px) rotateX(0deg) rotateY(0deg) translateY(-6px);
+    transform: perspective(1200px) rotateX(0deg) rotateY(0deg) translateZ(20px) translateY(-8px);
   }
 
   /* Neural button */
