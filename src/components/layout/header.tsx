@@ -18,6 +18,7 @@ export const Header: React.FC = () => {
     <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-2xl border-b border-border/40"
       style={{
         background: 'linear-gradient(180deg, hsla(224, 30%, 4%, 0.92) 0%, hsla(224, 30%, 3%, 0.85) 100%)',
+        boxShadow: '0 8px 32px hsla(0, 0%, 0%, 0.3), 0 0 60px hsla(217, 91%, 60%, 0.03)',
       }}
     >
       <div className="container mx-auto px-6 py-3">
@@ -25,13 +26,16 @@ export const Header: React.FC = () => {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3 group">
             <motion.div
-              whileHover={{ rotate: 15, scale: 1.15, boxShadow: '0 8px 30px hsl(217 91% 60% / 0.5)' }}
+              whileHover={{ rotate: 15, scale: 1.15, rotateY: 20, boxShadow: '0 8px 30px hsl(217 91% 60% / 0.5)' }}
               whileTap={{ scale: 0.95 }}
               transition={{ type: 'spring', stiffness: 400, damping: 15 }}
               className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg"
-              style={{ boxShadow: '0 4px 20px hsl(217 91% 60% / 0.3)' }}
+              style={{
+                boxShadow: '0 4px 20px hsl(217 91% 60% / 0.3), 0 0 40px hsl(217 91% 60% / 0.1)',
+                transformStyle: 'preserve-3d',
+              }}
             >
-              <Brain className="w-5 h-5 text-primary-foreground" />
+              <Brain className="w-5 h-5 text-primary-foreground" style={{ transform: 'translateZ(5px)' }} />
             </motion.div>
             <div className="hidden sm:block">
               <h1 className="text-lg font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent leading-tight"

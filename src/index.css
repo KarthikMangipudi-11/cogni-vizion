@@ -234,6 +234,47 @@
     background-size: 200% 100%;
     animation: shimmer-slide 1.5s ease-in-out infinite;
   }
+
+
+  /* 3D depth card */
+  .depth-card {
+    @apply glass-card;
+    transform: perspective(1000px) translateZ(0);
+    transform-style: preserve-3d;
+    transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .depth-card:hover {
+    transform: perspective(1000px) translateZ(20px) translateY(-4px);
+    box-shadow:
+      0 25px 50px -12px hsla(var(--primary), 0.2),
+      0 0 60px hsla(var(--primary), 0.08),
+      inset 0 1px 0 hsla(var(--foreground), 0.06);
+  }
+
+  /* Holographic shimmer */
+  .holo-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .holo-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 40%,
+      hsla(var(--primary), 0.08) 45%,
+      hsla(var(--secondary), 0.08) 50%,
+      hsla(var(--accent), 0.08) 55%,
+      transparent 60%
+    );
+    background-size: 200% 100%;
+    animation: holo-sweep 4s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
 }
 
 /* ─── Keyframe Animations ─── */
@@ -273,4 +314,9 @@
 @keyframes brain-scan {
   0% { clip-path: inset(100% 0 0 0); }
   100% { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes holo-sweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
