@@ -8,6 +8,9 @@ import { NeuralBackground } from '@/components/neural-background';
 import { PageTransition } from '@/components/page-transition';
 import { FloatingOrb } from '@/components/floating-orb';
 import { TiltCard } from '@/components/tilt-card';
+import { PerspectiveGrid } from '@/components/perspective-grid';
+import { Floating3DElement } from '@/components/floating-3d-element';
+import { HolographicBadge } from '@/components/holographic-badge';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -156,6 +159,7 @@ export const UploadPage: React.FC = () => {
     <PageTransition>
       <div className="relative h-screen overflow-hidden pt-16">
         <NeuralBackground />
+        <PerspectiveGrid />
         <FloatingOrb color="primary" size={400} top="10%" right="-10%" />
         <FloatingOrb color="accent" size={300} bottom="5%" left="-5%" delay={2} />
 
@@ -165,21 +169,20 @@ export const UploadPage: React.FC = () => {
 
               {/* LEFT: Upload */}
               <motion.div
-                initial={{ opacity: 0, x: -40 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5 }}
+                initial={{ opacity: 0, x: -40, rotateY: 8 }}
+                animate={{ opacity: 1, x: 0, rotateY: 0 }}
+                transition={{ duration: 0.7, type: 'spring', stiffness: 100 }}
+                style={{ perspective: '1200px' }}
               >
-                <TiltCard glowColor="217 91% 60%" tiltAmount={6}>
-                  <Card className="glass-card p-8 h-full flex flex-col justify-center">
-                    <div className="space-y-6">
+                <TiltCard glowColor="217 91% 60%" tiltAmount={8} scale={1.02}>
+                  <Card className="glass-card p-8 h-full flex flex-col justify-center group">
+                    <div className="absolute -top-16 -left-16 w-48 h-48 rounded-full bg-primary/5 blur-3xl group-hover:bg-primary/10 transition-all duration-700" />
+                    <div className="space-y-6 relative z-10">
                       <div>
-                        <motion.div
-                          whileHover={{ scale: 1.05 }}
-                          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-4 cursor-default"
-                        >
+                        <HolographicBadge className="mb-4">
                           <Cpu className="w-3.5 h-3.5 text-primary" />
                           <span className="text-xs font-medium text-primary">AI-Powered Analysis</span>
-                        </motion.div>
+                        </HolographicBadge>
                         <h1 className="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
                           style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                         >
@@ -192,10 +195,16 @@ export const UploadPage: React.FC = () => {
 
                       {/* Drop Zone */}
                       <motion.div
-                        whileHover={{ scale: 1.01, boxShadow: '0 0 30px hsl(217 91% 60% / 0.15)' }}
+                        whileHover={{
+                          scale: 1.02,
+                          rotateX: 2,
+                          rotateY: -1,
+                          boxShadow: '0 15px 40px hsl(217 91% 60% / 0.15), 0 0 60px hsl(217 91% 60% / 0.05)',
+                        }}
+                        style={{ perspective: '800px', transformStyle: 'preserve-3d' }}
                         className={`relative border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-300 ${
                           dragActive
-                            ? 'border-primary bg-primary/10 scale-[1.02]'
+                            ? 'border-primary bg-primary/10 scale-[1.02] shadow-[0_0_40px_hsl(var(--primary)/0.2)]'
                             : 'border-border/50 hover:border-primary/40 hover:bg-primary/5'
                         }`}
                         onDragEnter={handleDrag}
@@ -220,20 +229,19 @@ export const UploadPage: React.FC = () => {
                               exit={{ opacity: 0 }}
                               className="space-y-3"
                             >
-                              <motion.div
-                                animate={{ y: [0, -8, 0] }}
-                                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                              >
-                                <FileImage className="w-14 h-14 mx-auto text-primary/60" />
-                              </motion.div>
-                              <h3 className="text-lg font-semibold">Drop your MRI scan here</h3>
+                              <Floating3DElement duration={4} rotateRange={8}>
+                                <FileImage className="w-14 h-14 mx-auto text-primary/60" style={{ transform: 'translateZ(10px)' }} />
+                              </Floating3DElement>
+                              <h3 className="text-lg font-semibold" style={{ transform: 'translateZ(5px)' }}>Drop your MRI scan here</h3>
                               <p className="text-sm text-muted-foreground">or click to browse files</p>
                               <div className="flex items-center justify-center gap-2 pt-2">
                                 {['DICOM', 'NIfTI', 'PNG', 'JPG'].map((fmt) => (
                                   <motion.span
                                     key={fmt}
-                                    whileHover={{ scale: 1.1, y: -2 }}
-                                    className="text-[10px] px-2 py-1 rounded-full bg-muted/50 text-muted-foreground font-medium cursor-default"
+                                    whileHover={{ scale: 1.15, y: -4, rotateY: 10 }}
+                                    style={{ perspective: '400px', transformStyle: 'preserve-3d' }}
+                                    className="text-[10px] px-3 py-1.5 rounded-full bg-muted/50 text-muted-foreground font-medium cursor-default
+                                      border border-border/30 shadow-[0_2px_8px_hsla(0,0%,0%,0.2)]"
                                   >
                                     {fmt}
                                   </motion.span>
@@ -243,10 +251,11 @@ export const UploadPage: React.FC = () => {
                           ) : (
                             <motion.div
                               key="file"
-                              initial={{ opacity: 0, scale: 0.9 }}
-                              animate={{ opacity: 1, scale: 1 }}
+                              initial={{ opacity: 0, scale: 0.9, rotateX: -10 }}
+                              animate={{ opacity: 1, scale: 1, rotateX: 0 }}
                               exit={{ opacity: 0 }}
-                              className="flex items-center justify-between p-3 bg-primary/10 rounded-xl"
+                              className="flex items-center justify-between p-3 bg-primary/10 rounded-xl border border-primary/20
+                                shadow-[0_4px_16px_hsl(var(--primary)/0.1)]"
                             >
                               <div className="flex items-center gap-3">
                                 <CheckCircle className="w-5 h-5 text-primary" />
@@ -266,7 +275,13 @@ export const UploadPage: React.FC = () => {
                       {/* Analyze Button */}
                       <AnimatePresence>
                         {file && !uploading && (
-                          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                          <motion.div
+                            initial={{ opacity: 0, y: 10, rotateX: -5 }}
+                            animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                            exit={{ opacity: 0 }}
+                            whileHover={{ scale: 1.02, rotateX: 3 }}
+                            style={{ perspective: '600px', transformStyle: 'preserve-3d' }}
+                          >
                             <Button variant="neural" size="lg" className="w-full" onClick={handleAnalyze}>
                               <Brain className="w-5 h-5 mr-2" />
                               Analyze with AI
@@ -279,9 +294,10 @@ export const UploadPage: React.FC = () => {
                       <AnimatePresence>
                         {uploading && (
                           <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            className="space-y-3 p-4 rounded-xl bg-muted/20 border border-border/30"
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            className="space-y-3 p-4 rounded-xl bg-muted/20 border border-border/30
+                              shadow-[0_4px_16px_hsla(0,0%,0%,0.2),0_0_30px_hsl(var(--primary)/0.05)]"
                           >
                             <div className="flex items-center justify-between text-sm">
                               <span className="font-medium">{progressLabel}</span>
@@ -305,28 +321,32 @@ export const UploadPage: React.FC = () => {
 
               {/* RIGHT: Preview */}
               <motion.div
-                initial={{ opacity: 0, x: 40 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: 0.15 }}
+                initial={{ opacity: 0, x: 40, rotateY: -8 }}
+                animate={{ opacity: 1, x: 0, rotateY: 0 }}
+                transition={{ duration: 0.7, delay: 0.15, type: 'spring', stiffness: 100 }}
+                style={{ perspective: '1200px' }}
               >
-                <TiltCard glowColor="178 100% 40%" tiltAmount={6}>
-                  <Card className="glass-card p-8 h-full flex flex-col justify-center items-center">
+                <TiltCard glowColor="178 100% 40%" tiltAmount={8} scale={1.02}>
+                  <Card className="glass-card p-8 h-full flex flex-col justify-center items-center group">
+                    <div className="absolute -bottom-16 -right-16 w-48 h-48 rounded-full bg-secondary/5 blur-3xl group-hover:bg-secondary/10 transition-all duration-700" />
                     <AnimatePresence mode="wait">
                       {filePreview ? (
                         <motion.div
                           key="preview"
-                          initial={{ opacity: 0, scale: 0.9 }}
-                          animate={{ opacity: 1, scale: 1 }}
+                          initial={{ opacity: 0, scale: 0.85, rotateY: -10 }}
+                          animate={{ opacity: 1, scale: 1, rotateY: 0 }}
                           exit={{ opacity: 0 }}
-                          className="w-full space-y-4"
+                          transition={{ type: 'spring', stiffness: 120 }}
+                          className="w-full space-y-4 relative z-10"
                         >
                           <h2 className="text-2xl font-bold text-center" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                             MRI Preview
                           </h2>
                           <motion.div
-                            whileHover={{ scale: 1.02 }}
-                            className="relative rounded-2xl overflow-hidden border border-primary/20 shadow-2xl"
-                            style={{ boxShadow: '0 8px 40px hsla(217, 91%, 60%, 0.15)' }}
+                            whileHover={{ scale: 1.03, rotateY: 3 }}
+                            style={{ perspective: '800px', transformStyle: 'preserve-3d' }}
+                            className="relative rounded-2xl overflow-hidden border border-primary/20
+                              shadow-[0_12px_50px_hsla(217,91%,60%,0.15),0_0_40px_hsla(217,91%,60%,0.05)]"
                           >
                             <img src={filePreview} alt="MRI Preview" className="w-full h-auto" />
                             <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent pointer-events-none" />
@@ -339,16 +359,18 @@ export const UploadPage: React.FC = () => {
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
-                          className="text-center space-y-4"
+                          className="text-center space-y-4 relative z-10"
                         >
-                          <motion.div
-                            animate={{ scale: [1, 1.05, 1], rotateY: [0, 180, 360] }}
-                            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-                            className="w-28 h-28 mx-auto rounded-2xl bg-muted/20 flex items-center justify-center border border-border/30"
-                            style={{ transformStyle: 'preserve-3d' }}
-                          >
-                            <Brain className="w-12 h-12 text-muted-foreground/40" />
-                          </motion.div>
+                          <Floating3DElement duration={8} rotateRange={25}>
+                            <div
+                              className="w-28 h-28 mx-auto rounded-2xl bg-gradient-to-br from-muted/20 via-primary/5 to-muted/20 
+                                flex items-center justify-center border border-border/30
+                                shadow-[0_8px_32px_hsla(0,0%,0%,0.3),0_0_40px_hsl(var(--primary)/0.05)]"
+                              style={{ transformStyle: 'preserve-3d' }}
+                            >
+                              <Brain className="w-12 h-12 text-muted-foreground/40" style={{ transform: 'translateZ(15px)' }} />
+                            </div>
+                          </Floating3DElement>
                           <h2 className="text-xl font-bold text-muted-foreground">No scan selected</h2>
                           <p className="text-sm text-muted-foreground/60">Upload an MRI scan to see preview</p>
                         </motion.div>
@@ -360,25 +382,27 @@ export const UploadPage: React.FC = () => {
             </div>
           </div>
         </div>
-
-        {/* Invalid Image Dialog */}
-        <AlertDialog open={showInvalidDialog} onOpenChange={setShowInvalidDialog}>
-          <AlertDialogContent className="glass-card border-destructive/30">
-            <AlertDialogHeader>
-              <AlertDialogTitle className="flex items-center gap-2 text-destructive">
-                <ShieldAlert className="w-5 h-5" />
-                Invalid Image
-              </AlertDialogTitle>
-              <AlertDialogDescription className="text-muted-foreground">
-                This image doesn't appear to be a brain MRI scan. Please upload a valid brain MRI image for accurate analysis.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogAction onClick={() => setShowInvalidDialog(false)}>Try Again</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
       </div>
+
+      {/* Invalid Image Dialog */}
+      <AlertDialog open={showInvalidDialog} onOpenChange={setShowInvalidDialog}>
+        <AlertDialogContent className="glass-card border-destructive/30">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-destructive">
+              <ShieldAlert className="w-5 h-5" />
+              Invalid Image Detected
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              The uploaded image does not appear to be a brain MRI scan. Please upload a valid grayscale brain MRI image for accurate analysis.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setShowInvalidDialog(false)}>
+              Try Again
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </PageTransition>
   );
 };

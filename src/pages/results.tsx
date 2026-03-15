@@ -8,6 +8,9 @@ import { NeuralBackground } from '@/components/neural-background';
 import { PageTransition } from '@/components/page-transition';
 import { FloatingOrb } from '@/components/floating-orb';
 import { TiltCard } from '@/components/tilt-card';
+import { PerspectiveGrid } from '@/components/perspective-grid';
+import { Floating3DElement } from '@/components/floating-3d-element';
+import { HolographicBadge } from '@/components/holographic-badge';
 import { motion } from 'framer-motion';
 
 interface RecommendationItem {
@@ -152,6 +155,7 @@ const Results = () => {
     <PageTransition>
       <div className="relative min-h-screen pt-20">
         <NeuralBackground />
+        <PerspectiveGrid />
         <FloatingOrb color="primary" size={400} top="5%" left="-10%" />
         <FloatingOrb color="secondary" size={350} bottom="10%" right="-10%" delay={3} />
 
@@ -159,7 +163,7 @@ const Results = () => {
           <div className="max-w-7xl mx-auto space-y-10">
 
             {error && (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+              <motion.div initial={{ opacity: 0, y: 20, rotateX: -10 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} style={{ perspective: '800px' }}>
                 <Card className="glass-card border-destructive/30">
                   <CardContent className="pt-8 text-center space-y-4">
                     <p className="text-destructive font-medium">{error}</p>
@@ -179,11 +183,12 @@ const Results = () => {
                   animate={{ opacity: 1, y: 0 }}
                   className="text-center space-y-4"
                 >
-                  <motion.div whileHover={{ scale: 1.08 }}>
-                    <Badge className="text-base px-5 py-2 bg-primary/10 border border-primary/30 text-primary font-semibold cursor-default">
+                  <HolographicBadge>
+                    <BrainIcon className="w-4 h-4 text-primary" />
+                    <span className="text-base font-semibold text-primary">
                       {results.predicted_class || 'Analysis'}
-                    </Badge>
-                  </motion.div>
+                    </span>
+                  </HolographicBadge>
                   <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
                     style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                   >
@@ -204,16 +209,24 @@ const Results = () => {
                   {metricsData.map((m, i) => (
                     <motion.div
                       key={i}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: 0.15 + i * 0.08 }}
+                      initial={{ opacity: 0, scale: 0.8, rotateY: -20 }}
+                      animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+                      transition={{ delay: 0.15 + i * 0.1, type: 'spring', stiffness: 150 }}
+                      style={{ perspective: '800px' }}
                     >
-                      <TiltCard glowColor={m.glow} tiltAmount={12} scale={1.04}>
+                      <TiltCard glowColor={m.glow} tiltAmount={14} scale={1.05}>
                         <div className={`neu-card p-5 text-center group hover:border-${m.color}/30 transition-all`}>
-                          <motion.div whileHover={{ scale: 1.2, rotate: 10 }}>
-                            <m.icon className={`w-5 h-5 mx-auto mb-2 text-${m.color}`} />
-                          </motion.div>
-                          <div className={`text-3xl font-bold text-${m.color}`}>
+                          <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-primary/5 blur-2xl group-hover:bg-primary/10 transition-all duration-500" />
+                          <Floating3DElement delay={i * 0.3} duration={5} rotateRange={10}>
+                            <motion.div
+                              whileHover={{ scale: 1.25, rotate: 15 }}
+                              className={`w-10 h-10 mx-auto mb-2 rounded-xl bg-${m.color}/10 flex items-center justify-center border border-${m.color}/20
+                                shadow-[0_6px_16px_hsl(var(--${m.color})/0.15)]`}
+                            >
+                              <m.icon className={`w-5 h-5 text-${m.color}`} style={{ transform: 'translateZ(6px)' }} />
+                            </motion.div>
+                          </Floating3DElement>
+                          <div className={`text-3xl font-bold text-${m.color} relative z-10`} style={{ transform: 'translateZ(8px)' }}>
                             {typeof m.value === 'number'
                               ? `${(m.value <= 1 ? m.value * 100 : m.value).toFixed(1)}%`
                               : 'N/A'}
@@ -227,23 +240,30 @@ const Results = () => {
 
                 {/* MRI Images */}
                 <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}
+                  initial={{ opacity: 0, y: 20, rotateX: -5 }}
+                  animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                  transition={{ delay: 0.2, type: 'spring', stiffness: 100 }}
+                  style={{ perspective: '1200px' }}
                 >
-                  <TiltCard glowColor="217 91% 60%" tiltAmount={3}>
-                    <Card className="glass-card p-8">
-                      <div className="grid md:grid-cols-2 gap-8">
+                  <TiltCard glowColor="217 91% 60%" tiltAmount={4} scale={1.01}>
+                    <Card className="glass-card p-8 group">
+                      <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-primary/5 blur-3xl group-hover:bg-primary/8 transition-all duration-700" />
+                      <div className="grid md:grid-cols-2 gap-8 relative z-10">
                         {/* Original */}
                         <div className="space-y-4">
                           <div className="flex items-center gap-2 justify-center">
-                            <Eye className="w-5 h-5 text-muted-foreground" />
+                            <Floating3DElement duration={5} rotateRange={8}>
+                              <div className="w-8 h-8 rounded-lg bg-muted/20 flex items-center justify-center border border-border/30 shadow-[0_4px_12px_hsla(0,0%,0%,0.2)]">
+                                <Eye className="w-4 h-4 text-muted-foreground" style={{ transform: 'translateZ(4px)' }} />
+                              </div>
+                            </Floating3DElement>
                             <h2 className="text-xl font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Original MRI</h2>
                           </div>
                           <motion.div
-                            whileHover={{ scale: 1.02 }}
-                            className="relative rounded-2xl overflow-hidden border border-border/50 bg-background/30"
-                            style={{ boxShadow: '0 8px 32px hsla(0,0%,0%,0.4)' }}
+                            whileHover={{ scale: 1.03, rotateY: 3 }}
+                            style={{ perspective: '800px', transformStyle: 'preserve-3d' }}
+                            className="relative rounded-2xl overflow-hidden border border-border/50 bg-background/30
+                              shadow-[0_12px_40px_hsla(0,0%,0%,0.4),0_0_30px_hsla(0,0%,0%,0.2)]"
                           >
                             {results.original_image ? (
                               <img src={results.original_image} alt="Original MRI" className="w-full h-auto object-contain" style={{ minHeight: '350px' }}
@@ -258,13 +278,18 @@ const Results = () => {
                         {/* Analyzed */}
                         <div className="space-y-4">
                           <div className="flex items-center gap-2 justify-center">
-                            <Scan className="w-5 h-5 text-destructive" />
+                            <Floating3DElement duration={5} rotateRange={8} delay={0.3}>
+                              <div className="w-8 h-8 rounded-lg bg-destructive/10 flex items-center justify-center border border-destructive/20 shadow-[0_4px_12px_hsl(var(--destructive)/0.15)]">
+                                <Scan className="w-4 h-4 text-destructive" style={{ transform: 'translateZ(4px)' }} />
+                              </div>
+                            </Floating3DElement>
                             <h2 className="text-xl font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Analyzed MRI</h2>
                           </div>
                           <motion.div
-                            whileHover={{ scale: 1.02 }}
-                            className="relative rounded-2xl overflow-hidden border border-destructive/30 bg-background/30"
-                            style={{ boxShadow: '0 8px 32px hsla(0, 84%, 60%, 0.1)' }}
+                            whileHover={{ scale: 1.03, rotateY: -3 }}
+                            style={{ perspective: '800px', transformStyle: 'preserve-3d' }}
+                            className="relative rounded-2xl overflow-hidden border border-destructive/30 bg-background/30
+                              shadow-[0_12px_40px_hsl(var(--destructive)/0.1),0_0_30px_hsla(0,0%,0%,0.2)]"
                           >
                             {results.gradcam_image ? (
                               <>
@@ -272,9 +297,10 @@ const Results = () => {
                                   onError={(e) => { e.currentTarget.style.display = 'none'; }}
                                 />
                                 <motion.div
-                                  initial={{ opacity: 0, x: 20 }}
-                                  animate={{ opacity: 1, x: 0 }}
-                                  className="absolute top-3 right-3 bg-destructive/80 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-semibold text-destructive-foreground"
+                                  initial={{ opacity: 0, x: 20, rotateY: 10 }}
+                                  animate={{ opacity: 1, x: 0, rotateY: 0 }}
+                                  className="absolute top-3 right-3 bg-destructive/80 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-semibold text-destructive-foreground
+                                    shadow-[0_4px_12px_hsl(var(--destructive)/0.3)]"
                                 >
                                   Affected Areas (Red)
                                 </motion.div>
@@ -296,43 +322,54 @@ const Results = () => {
                 {results.clinical_recommendations?.map((section: RecommendationSection, idx: number) => (
                   <motion.div
                     key={idx}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 + idx * 0.1 }}
+                    initial={{ opacity: 0, y: 30, rotateX: -8 }}
+                    animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                    transition={{ delay: 0.3 + idx * 0.12, type: 'spring', stiffness: 100 }}
+                    style={{ perspective: '1200px' }}
                   >
-                    <TiltCard glowColor={idx === 0 ? '178 100% 40%' : '217 91% 60%'} tiltAmount={3}>
-                      <Card className="glass-card">
-                        <CardHeader>
+                    <TiltCard glowColor={idx === 0 ? '178 100% 40%' : '217 91% 60%'} tiltAmount={4} scale={1.01}>
+                      <Card className="glass-card group">
+                        <div className={`absolute -top-16 ${idx === 0 ? '-left-16' : '-right-16'} w-48 h-48 rounded-full bg-${idx === 0 ? 'secondary' : 'primary'}/5 blur-3xl group-hover:bg-${idx === 0 ? 'secondary' : 'primary'}/10 transition-all duration-700`} />
+                        <CardHeader className="relative z-10">
                           <CardTitle className="flex items-center gap-3 text-xl" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                            {section.category === 'Treatment Suggestions' ? (
-                              <motion.div whileHover={{ scale: 1.15, rotate: 10 }} className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                                <Heart className="w-4 h-4 text-primary" />
-                              </motion.div>
-                            ) : (
-                              <motion.div whileHover={{ scale: 1.15, rotate: -10 }} className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center">
-                                <BrainIcon className="w-4 h-4 text-secondary" />
-                              </motion.div>
-                            )}
+                            <Floating3DElement duration={5} rotateRange={10}>
+                              {section.category === 'Treatment Suggestions' ? (
+                                <motion.div whileHover={{ scale: 1.2, rotate: 15 }} className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-[0_6px_16px_hsl(var(--primary)/0.15)]">
+                                  <Heart className="w-5 h-5 text-primary" style={{ transform: 'translateZ(6px)' }} />
+                                </motion.div>
+                              ) : (
+                                <motion.div whileHover={{ scale: 1.2, rotate: -15 }} className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center border border-secondary/20 shadow-[0_6px_16px_hsl(var(--secondary)/0.15)]">
+                                  <BrainIcon className="w-5 h-5 text-secondary" style={{ transform: 'translateZ(6px)' }} />
+                                </motion.div>
+                              )}
+                            </Floating3DElement>
                             {section.category}
                           </CardTitle>
-                          <p className="text-sm text-muted-foreground ml-11">
+                          <p className="text-sm text-muted-foreground ml-13">
                             {section.category === 'Treatment Suggestions'
                               ? `Recommended treatments for ${results.predicted_class}`
                               : `Activities tailored for ${results.predicted_class}`}
                           </p>
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className="relative z-10">
                           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             {section.items.map((item, i) => (
                               <motion.div
                                 key={i}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.4 + i * 0.05 }}
-                                whileHover={{ y: -4, scale: 1.02 }}
-                                className="neu-card p-4 hover:border-primary/20 transition-all duration-300 cursor-default"
+                                initial={{ opacity: 0, y: 15, rotateY: -10 }}
+                                animate={{ opacity: 1, y: 0, rotateY: 0 }}
+                                transition={{ delay: 0.4 + i * 0.06, type: 'spring', stiffness: 150 }}
+                                whileHover={{
+                                  y: -8,
+                                  scale: 1.04,
+                                  rotateY: 5,
+                                  rotateX: -3,
+                                }}
+                                style={{ perspective: '600px', transformStyle: 'preserve-3d' }}
+                                className="neu-card p-4 hover:border-primary/20 transition-all duration-300 cursor-default group/item"
                               >
-                                <h4 className="font-semibold mb-2 flex items-center gap-2 text-sm">
+                                <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-primary/3 blur-xl group-hover/item:bg-primary/8 transition-all duration-500" />
+                                <h4 className="font-semibold mb-2 flex items-center gap-2 text-sm relative z-10" style={{ transform: 'translateZ(6px)' }}>
                                   {section.category === 'Physical & Mental Activities' ? (
                                     <BrainIcon className="w-3.5 h-3.5 text-secondary flex-shrink-0" />
                                   ) : (
@@ -340,7 +377,9 @@ const Results = () => {
                                   )}
                                   {item.title}
                                 </h4>
-                                <p className="text-xs text-muted-foreground leading-relaxed">{item.description}</p>
+                                <p className="text-xs text-muted-foreground leading-relaxed relative z-10">{item.description}</p>
+                                {/* Bottom glow */}
+                                <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary/30 to-transparent opacity-0 group-hover/item:opacity-100 transition-opacity" />
                               </motion.div>
                             ))}
                           </div>
@@ -357,12 +396,18 @@ const Results = () => {
                   transition={{ delay: 0.6 }}
                   className="flex justify-center pt-4 pb-12"
                 >
-                  <Button variant="neural" size="lg" asChild>
-                    <Link to="/upload" className="flex items-center gap-2">
-                      <ArrowLeft className="w-5 h-5" />
-                      Re-upload Another MRI
-                    </Link>
-                  </Button>
+                  <motion.div
+                    whileHover={{ scale: 1.05, rotateX: 5 }}
+                    whileTap={{ scale: 0.97 }}
+                    style={{ perspective: '600px', transformStyle: 'preserve-3d' }}
+                  >
+                    <Button variant="neural" size="lg" asChild>
+                      <Link to="/upload" className="flex items-center gap-2">
+                        <ArrowLeft className="w-5 h-5" />
+                        Re-upload Another MRI
+                      </Link>
+                    </Button>
+                  </motion.div>
                 </motion.div>
               </>
             )}
