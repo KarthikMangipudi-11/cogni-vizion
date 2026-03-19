@@ -259,29 +259,6 @@
       inset 0 1px 0 hsla(var(--foreground), 0.06);
   }
 
-  /* Holographic shimmer */
-  .holo-shimmer {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .holo-shimmer::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      105deg,
-      transparent 40%,
-      hsla(var(--primary), 0.08) 45%,
-      hsla(var(--secondary), 0.08) 50%,
-      hsla(var(--accent), 0.08) 55%,
-      transparent 60%
-    );
-    background-size: 200% 100%;
-    animation: holo-sweep 4s ease-in-out infinite;
-    pointer-events: none;
-    z-index: 1;
-  }
 }
 
 /* ─── Keyframe Animations ─── */
