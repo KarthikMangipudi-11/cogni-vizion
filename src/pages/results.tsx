@@ -370,7 +370,7 @@ const Results = () => {
                                 <p className="text-xs text-muted-foreground leading-relaxed relative z-10">{item.description}</p>
                                 <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary/30 to-transparent opacity-0 group-hover/item:opacity-100 transition-opacity" />
                               </motion.div>
-                            )))}
+                            ))}
                           </div>
                         </CardContent>
                       </Card>
