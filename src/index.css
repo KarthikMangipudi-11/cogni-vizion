@@ -118,30 +118,6 @@
     transform-style: preserve-3d;
   }
 
-  .glass-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      105deg,
-      transparent 40%,
-      hsla(var(--primary), 0.06) 45%,
-      hsla(var(--secondary), 0.06) 50%,
-      hsla(var(--accent), 0.06) 55%,
-      transparent 60%
-    );
-    background-size: 250% 100%;
-    animation: holo-sweep 6s ease-in-out infinite;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0;
-    transition: opacity 0.5s ease;
-  }
-
-  .glass-card:hover::before {
-    opacity: 1;
-  }
-
   .glass-card:hover {
     border-color: hsla(var(--primary), 0.22);
     box-shadow:
@@ -283,29 +259,6 @@
       inset 0 1px 0 hsla(var(--foreground), 0.06);
   }
 
-  /* Holographic shimmer */
-  .holo-shimmer {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .holo-shimmer::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      105deg,
-      transparent 40%,
-      hsla(var(--primary), 0.08) 45%,
-      hsla(var(--secondary), 0.08) 50%,
-      hsla(var(--accent), 0.08) 55%,
-      transparent 60%
-    );
-    background-size: 200% 100%;
-    animation: holo-sweep 4s ease-in-out infinite;
-    pointer-events: none;
-    z-index: 1;
-  }
 }
 
 /* ─── Keyframe Animations ─── */
