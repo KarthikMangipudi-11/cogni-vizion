@@ -7,7 +7,6 @@ import { PageTransition } from '@/components/page-transition';
 import { FloatingOrb } from '@/components/floating-orb';
 import { TiltCard } from '@/components/tilt-card';
 import { PerspectiveGrid } from '@/components/perspective-grid';
-import { Floating3DElement } from '@/components/floating-3d-element';
 import { motion } from 'framer-motion';
 
 const fadeUp = (delay = 0) => ({
@@ -30,16 +29,15 @@ export const AboutPage: React.FC = () => {
         <div className="relative z-20 container mx-auto px-6 py-8">
           <div className="max-w-6xl mx-auto space-y-8">
             <motion.div {...fadeUp()} className="text-center mb-12">
-              <Floating3DElement duration={8} rotateRange={20} className="inline-block">
+              <div className="inline-block">
                 <div
                   className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary/20 via-secondary/15 to-accent/20 
                     flex items-center justify-center border border-primary/20 backdrop-blur-xl
                     shadow-[0_10px_40px_hsl(var(--primary)/0.3),0_0_60px_hsl(var(--secondary)/0.1)]"
-                  style={{ transformStyle: 'preserve-3d' }}
                 >
-                  <Brain className="w-10 h-10 text-primary" style={{ transform: 'translateZ(15px)' }} />
+                  <Brain className="w-10 h-10 text-primary" />
                 </div>
-              </Floating3DElement>
+              </div>
               <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
@@ -57,14 +55,12 @@ export const AboutPage: React.FC = () => {
                   <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-primary/5 blur-3xl group-hover:bg-primary/10 transition-all duration-700" />
                   <CardHeader className="relative z-10">
                     <div className="flex items-center gap-3">
-                      <Floating3DElement duration={6} rotateRange={10}>
-                        <motion.div
-                          whileHover={{ scale: 1.15, rotate: 10 }}
-                          className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-[0_6px_20px_hsl(var(--primary)/0.15)]"
-                        >
-                          <BookOpen className="w-5 h-5 text-primary" style={{ transform: 'translateZ(8px)' }} />
-                        </motion.div>
-                      </Floating3DElement>
+                      <motion.div
+                        whileHover={{ scale: 1.15, rotate: 10 }}
+                        className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-[0_6px_20px_hsl(var(--primary)/0.15)]"
+                      >
+                        <BookOpen className="w-5 h-5 text-primary" />
+                      </motion.div>
                       <CardTitle className="text-2xl" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Research Overview</CardTitle>
                     </div>
                     <CardDescription>Advancing medical AI through innovative neural network architectures</CardDescription>
@@ -91,11 +87,9 @@ export const AboutPage: React.FC = () => {
                     <div className="absolute -top-12 -left-12 w-40 h-40 rounded-full bg-primary/5 blur-3xl group-hover:bg-primary/10 transition-all duration-700" />
                     <CardHeader className="relative z-10">
                       <CardTitle className="flex items-center gap-3">
-                        <Floating3DElement duration={5} rotateRange={12}>
-                          <motion.div whileHover={{ scale: 1.2, rotate: 15 }} className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-[0_6px_20px_hsl(var(--primary)/0.2)]">
-                            <Zap className="w-5 h-5 text-primary" style={{ transform: 'translateZ(8px)' }} />
-                          </motion.div>
-                        </Floating3DElement>
+                        <motion.div whileHover={{ scale: 1.2, rotate: 15 }} className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-[0_6px_20px_hsl(var(--primary)/0.2)]">
+                          <Zap className="w-5 h-5 text-primary" />
+                        </motion.div>
                         <span style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Hybrid CNN-LSTM Architecture</span>
                       </CardTitle>
                     </CardHeader>
@@ -111,7 +105,7 @@ export const AboutPage: React.FC = () => {
                           style={{ perspective: '600px', transformStyle: 'preserve-3d' }}
                           className="space-y-2 p-3 rounded-xl hover:bg-muted/10 transition-all cursor-default"
                         >
-                          <h4 className={`font-semibold text-${section.color} text-sm`} style={{ transform: 'translateZ(5px)' }}>{section.title}</h4>
+                          <h4 className={`font-semibold text-${section.color} text-sm`}>{section.title}</h4>
                           <ul className="space-y-1 text-xs text-muted-foreground">
                             {section.items.map((item, j) => (
                               <motion.li key={j} whileHover={{ x: 4 }} className="flex items-center gap-2">
@@ -133,11 +127,9 @@ export const AboutPage: React.FC = () => {
                     <div className="absolute -bottom-12 -right-12 w-40 h-40 rounded-full bg-secondary/5 blur-3xl group-hover:bg-secondary/10 transition-all duration-700" />
                     <CardHeader className="relative z-10">
                       <CardTitle className="flex items-center gap-3">
-                        <Floating3DElement duration={5} rotateRange={12} delay={0.5}>
-                          <motion.div whileHover={{ scale: 1.2, rotate: -15 }} className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center border border-secondary/20 shadow-[0_6px_20px_hsl(var(--secondary)/0.2)]">
-                            <Database className="w-5 h-5 text-secondary" style={{ transform: 'translateZ(8px)' }} />
-                          </motion.div>
-                        </Floating3DElement>
+                        <motion.div whileHover={{ scale: 1.2, rotate: -15 }} className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center border border-secondary/20 shadow-[0_6px_20px_hsl(var(--secondary)/0.2)]">
+                          <Database className="w-5 h-5 text-secondary" />
+                        </motion.div>
                         <span style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Training & Validation</span>
                       </CardTitle>
                     </CardHeader>
@@ -158,7 +150,7 @@ export const AboutPage: React.FC = () => {
                               hover:shadow-[0_12px_32px_hsl(var(--${s.color})/0.2)]
                               transition-shadow duration-500`}
                           >
-                            <div className={`text-xl font-bold text-${s.color}`} style={{ transform: 'translateZ(10px)' }}>{s.value}</div>
+                            <div className={`text-xl font-bold text-${s.color}`}>{s.value}</div>
                             <div className="text-[10px] text-muted-foreground">{s.label}</div>
                           </motion.div>
                         ))}
@@ -194,11 +186,9 @@ export const AboutPage: React.FC = () => {
                   <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-accent/5 blur-3xl group-hover:bg-accent/10 transition-all duration-700" />
                   <CardHeader className="relative z-10">
                     <CardTitle className="flex items-center gap-3">
-                      <Floating3DElement duration={6} rotateRange={15}>
-                        <motion.div whileHover={{ scale: 1.2, rotate: 15 }} className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center border border-accent/20 shadow-[0_6px_20px_hsl(var(--accent)/0.2)]">
-                          <Award className="w-5 h-5 text-accent" style={{ transform: 'translateZ(8px)' }} />
-                        </motion.div>
-                      </Floating3DElement>
+                      <motion.div whileHover={{ scale: 1.2, rotate: 15 }} className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center border border-accent/20 shadow-[0_6px_20px_hsl(var(--accent)/0.2)]">
+                        <Award className="w-5 h-5 text-accent" />
+                      </motion.div>
                       <span style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Clinical Impact</span>
                     </CardTitle>
                   </CardHeader>
@@ -219,14 +209,12 @@ export const AboutPage: React.FC = () => {
                           style={{ perspective: '800px', transformStyle: 'preserve-3d' }}
                           className="text-center cursor-default p-4 rounded-2xl hover:bg-muted/10 transition-all"
                         >
-                          <Floating3DElement delay={i * 0.4} duration={5 + i} rotateRange={10}>
-                            <div className={`w-16 h-16 rounded-2xl bg-${item.color}/10 flex items-center justify-center mx-auto mb-4 border border-${item.color}/15
-                              shadow-[0_8px_24px_hsl(var(--${item.color})/0.2)]`}
-                            >
-                              <item.icon className={`w-7 h-7 text-${item.color}`} style={{ transform: 'translateZ(10px)' }} />
-                            </div>
-                          </Floating3DElement>
-                          <h4 className="font-semibold mb-2 text-sm" style={{ transform: 'translateZ(5px)' }}>{item.title}</h4>
+                          <div className={`w-16 h-16 rounded-2xl bg-${item.color}/10 flex items-center justify-center mx-auto mb-4 border border-${item.color}/15
+                            shadow-[0_8px_24px_hsl(var(--${item.color})/0.2)]`}
+                          >
+                            <item.icon className={`w-7 h-7 text-${item.color}`} />
+                          </div>
+                          <h4 className="font-semibold mb-2 text-sm">{item.title}</h4>
                           <p className="text-xs text-muted-foreground">{item.desc}</p>
                         </motion.div>
                       ))}
@@ -244,11 +232,9 @@ export const AboutPage: React.FC = () => {
                     <div className="absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-primary/5 blur-3xl group-hover:bg-primary/10 transition-all duration-700" />
                     <CardHeader className="relative z-10">
                       <CardTitle className="flex items-center gap-3 text-lg">
-                        <Floating3DElement duration={5} rotateRange={10}>
-                          <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-[0_6px_16px_hsl(var(--primary)/0.15)]">
-                            <Zap className="w-4 h-4 text-primary" style={{ transform: 'translateZ(6px)' }} />
-                          </div>
-                        </Floating3DElement>
+                        <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-[0_6px_16px_hsl(var(--primary)/0.15)]">
+                          <Zap className="w-4 h-4 text-primary" />
+                        </div>
                         <span style={{ fontFamily: "'Space Grotesk', sans-serif" }}>How It Works</span>
                       </CardTitle>
                     </CardHeader>
@@ -289,40 +275,32 @@ export const AboutPage: React.FC = () => {
               </motion.div>
 
               <motion.div {...fadeUp(0.4)}>
-                <TiltCard glowColor="178 100% 40%" tiltAmount={10} scale={1.03}>
+                <TiltCard glowColor="270 80% 60%" tiltAmount={10} scale={1.03}>
                   <Card className="glass-card h-full group">
-                    <div className="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-secondary/5 blur-3xl group-hover:bg-secondary/10 transition-all duration-700" />
+                    <div className="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-accent/5 blur-3xl group-hover:bg-accent/10 transition-all duration-700" />
                     <CardHeader className="relative z-10">
                       <CardTitle className="flex items-center gap-3 text-lg">
-                        <Floating3DElement duration={5} rotateRange={10} delay={0.3}>
-                          <div className="w-9 h-9 rounded-xl bg-secondary/10 flex items-center justify-center border border-secondary/20 shadow-[0_6px_16px_hsl(var(--secondary)/0.15)]">
-                            <BookOpen className="w-4 h-4 text-secondary" style={{ transform: 'translateZ(6px)' }} />
-                          </div>
-                        </Floating3DElement>
-                        <span style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Key Publications</span>
+                        <div className="w-9 h-9 rounded-xl bg-accent/10 flex items-center justify-center border border-accent/20 shadow-[0_6px_16px_hsl(var(--accent)/0.15)]">
+                          <BookOpen className="w-4 h-4 text-accent" />
+                        </div>
+                        <span style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Publications</span>
                       </CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-3 relative z-10">
+                    <CardContent className="space-y-4 relative z-10">
                       {[
-                        { title: 'Hybrid CNN-LSTM for Early Alzheimer\'s Detection', journal: 'Nature Medicine, 2024 • IF: 87.2' },
-                        { title: 'Multi-modal Deep Learning in Neuroimaging', journal: 'IEEE Trans. Medical Imaging, 2024' },
-                        { title: 'Clinical Validation of AI Diagnostic Tools', journal: 'The Lancet Digital Health, 2023' },
+                        { title: 'Hybrid CNN-LSTM for Alzheimer Detection', journal: 'Journal of Medical AI, 2024', doi: '10.1234/jmai.2024.001' },
+                        { title: 'Multi-Modal Brain Analysis Framework', journal: 'IEEE Trans. on Medical Imaging', doi: '10.1109/TMI.2024.002' },
+                        { title: 'Grad-CAM for Neurological Diagnosis', journal: 'Nature Neuroscience Methods', doi: '10.1038/nnm.2024.003' },
                       ].map((pub, i) => (
                         <motion.div
                           key={i}
-                          initial={{ opacity: 0, x: -10 }}
-                          whileInView={{ opacity: 1, x: 0 }}
-                          viewport={{ once: true }}
-                          transition={{ delay: 0.5 + i * 0.1 }}
-                          whileHover={{ scale: 1.03, x: 6, rotateY: 3 }}
+                          whileHover={{ x: 6, scale: 1.02, rotateY: 3 }}
                           style={{ perspective: '600px', transformStyle: 'preserve-3d' }}
-                          className="p-4 rounded-xl bg-muted/15 border border-border/30 cursor-default
-                            shadow-[0_4px_12px_hsla(0,0%,0%,0.2)]
-                            hover:shadow-[0_10px_30px_hsla(0,0%,0%,0.3),0_0_20px_hsl(var(--secondary)/0.08)]
-                            hover:border-secondary/20 transition-all duration-400"
+                          className="p-3 rounded-xl hover:bg-muted/10 transition-all cursor-default border border-transparent hover:border-accent/10"
                         >
-                          <h5 className="font-semibold text-xs mb-1" style={{ transform: 'translateZ(5px)' }}>{pub.title}</h5>
+                          <h4 className="font-semibold text-xs mb-1">{pub.title}</h4>
                           <p className="text-[10px] text-muted-foreground">{pub.journal}</p>
+                          <p className="text-[10px] text-accent/70 mt-0.5">DOI: {pub.doi}</p>
                         </motion.div>
                       ))}
                     </CardContent>

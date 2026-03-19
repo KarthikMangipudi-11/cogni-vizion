@@ -9,7 +9,6 @@ import { PageTransition } from '@/components/page-transition';
 import { FloatingOrb } from '@/components/floating-orb';
 import { TiltCard } from '@/components/tilt-card';
 import { PerspectiveGrid } from '@/components/perspective-grid';
-import { Floating3DElement } from '@/components/floating-3d-element';
 import { HolographicBadge } from '@/components/holographic-badge';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -229,10 +228,8 @@ export const UploadPage: React.FC = () => {
                               exit={{ opacity: 0 }}
                               className="space-y-3"
                             >
-                              <Floating3DElement duration={4} rotateRange={8}>
-                                <FileImage className="w-14 h-14 mx-auto text-primary/60" style={{ transform: 'translateZ(10px)' }} />
-                              </Floating3DElement>
-                              <h3 className="text-lg font-semibold" style={{ transform: 'translateZ(5px)' }}>Drop your MRI scan here</h3>
+                              <FileImage className="w-14 h-14 mx-auto text-primary/60" />
+                              <h3 className="text-lg font-semibold">Drop your MRI scan here</h3>
                               <p className="text-sm text-muted-foreground">or click to browse files</p>
                               <div className="flex items-center justify-center gap-2 pt-2">
                                 {['DICOM', 'NIfTI', 'PNG', 'JPG'].map((fmt) => (
@@ -346,33 +343,41 @@ export const UploadPage: React.FC = () => {
                             whileHover={{ scale: 1.03, rotateY: 3 }}
                             style={{ perspective: '800px', transformStyle: 'preserve-3d' }}
                             className="relative rounded-2xl overflow-hidden border border-primary/20
-                              shadow-[0_12px_50px_hsla(217,91%,60%,0.15),0_0_40px_hsla(217,91%,60%,0.05)]"
+                              shadow-[0_12px_40px_hsla(0,0%,0%,0.4),0_0_40px_hsl(var(--primary)/0.08)]"
                           >
-                            <img src={filePreview} alt="MRI Preview" className="w-full h-auto" />
-                            <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent pointer-events-none" />
+                            <img
+                              src={filePreview}
+                              alt="MRI Preview"
+                              className="w-full h-auto max-h-[60vh] object-contain bg-background/50"
+                            />
                           </motion.div>
-                          <p className="text-center text-sm text-muted-foreground">Ready for AI analysis</p>
+                          <p className="text-xs text-muted-foreground text-center">
+                            Brain MRI scan loaded successfully
+                          </p>
                         </motion.div>
                       ) : (
                         <motion.div
-                          key="empty"
+                          key="placeholder"
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
-                          className="text-center space-y-4 relative z-10"
+                          className="text-center space-y-6 relative z-10"
                         >
-                          <Floating3DElement duration={8} rotateRange={25}>
-                            <div
-                              className="w-28 h-28 mx-auto rounded-2xl bg-gradient-to-br from-muted/20 via-primary/5 to-muted/20 
-                                flex items-center justify-center border border-border/30
-                                shadow-[0_8px_32px_hsla(0,0%,0%,0.3),0_0_40px_hsl(var(--primary)/0.05)]"
-                              style={{ transformStyle: 'preserve-3d' }}
-                            >
-                              <Brain className="w-12 h-12 text-muted-foreground/40" style={{ transform: 'translateZ(15px)' }} />
-                            </div>
-                          </Floating3DElement>
-                          <h2 className="text-xl font-bold text-muted-foreground">No scan selected</h2>
-                          <p className="text-sm text-muted-foreground/60">Upload an MRI scan to see preview</p>
+                          <div
+                            className="w-28 h-28 mx-auto rounded-3xl bg-gradient-to-br from-secondary/10 via-primary/5 to-accent/10 
+                              flex items-center justify-center border border-secondary/15
+                              shadow-[0_10px_40px_hsl(var(--secondary)/0.1)]"
+                          >
+                            <Brain className="w-14 h-14 text-secondary/40" />
+                          </div>
+                          <div>
+                            <h3 className="text-xl font-bold mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                              MRI Preview
+                            </h3>
+                            <p className="text-sm text-muted-foreground">
+                              Your uploaded scan will appear here
+                            </p>
+                          </div>
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -382,27 +387,27 @@ export const UploadPage: React.FC = () => {
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Invalid Image Dialog */}
-      <AlertDialog open={showInvalidDialog} onOpenChange={setShowInvalidDialog}>
-        <AlertDialogContent className="glass-card border-destructive/30">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2 text-destructive">
-              <ShieldAlert className="w-5 h-5" />
-              Invalid Image Detected
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              The uploaded image does not appear to be a brain MRI scan. Please upload a valid grayscale brain MRI image for accurate analysis.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogAction onClick={() => setShowInvalidDialog(false)}>
-              Try Again
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        {/* Invalid image dialog */}
+        <AlertDialog open={showInvalidDialog} onOpenChange={setShowInvalidDialog}>
+          <AlertDialogContent className="glass-card border-destructive/30">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="flex items-center gap-2 text-destructive">
+                <ShieldAlert className="w-5 h-5" />
+                Invalid Image Detected
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                The uploaded image doesn't appear to be a brain MRI scan. Please upload a valid brain MRI image for accurate analysis.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogAction onClick={() => setShowInvalidDialog(false)}>
+                Try Again
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
     </PageTransition>
   );
 };
