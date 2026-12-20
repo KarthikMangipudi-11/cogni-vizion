@@ -1,73 +1,66 @@
-# Welcome to your Lovable project
+# Cogni-Vizion (NeuroScan AI)
 
-## Project info
+AI-assisted classification of Alzheimer's disease stages from brain MRI scans, with Grad-CAM heatmaps that highlight the regions influencing each prediction.
 
-**URL**: https://lovable.dev/projects/8efed24b-29e3-49a0-b9d8-bcaa841024d0
+Upload a brain MRI (PNG/JPG, DICOM `.dcm`, or NIfTI `.nii` / `.nii.gz`) and the app returns a predicted stage with confidence scores and a visual explanation overlay.
 
-## How can I edit this code?
+## Predicted stages
 
-There are several ways of editing your application.
+- Normal
+- Mild Cognitive Impairment (MCI)
+- Moderate Dementia
+- Severe Dementia
 
-**Use Lovable**
+## How it works
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/8efed24b-29e3-49a0-b9d8-bcaa841024d0) and start prompting.
+1. **Upload** — the React frontend validates the file and sends it to the Flask API.
+2. **Preprocessing** — the backend loads DICOM (pydicom), NIfTI (nibabel), or standard images (OpenCV), normalizes intensity, and resizes to 224×224.
+3. **Inference** — a hybrid deep-learning model combines a VGG16 convolutional backbone (ImageNet-pretrained) with an attention mechanism and an LSTM layer over the spatial feature sequence, ending in a 4-class softmax (TensorFlow/Keras).
+4. **Explainability** — Grad-CAM generates a heatmap overlay showing which regions of the scan most influenced the prediction.
+5. **Results** — the UI shows the predicted stage, per-class confidence scores, and the highlighted scan.
 
-Changes made via Lovable will be committed automatically to this repo.
+## Tech stack
 
-**Use your preferred IDE**
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, shadcn-ui, React Router, TanStack Query, Framer Motion
+- **Backend:** Python, Flask, Flask-CORS
+- **ML / imaging:** TensorFlow/Keras (VGG16 + Attention + LSTM), OpenCV, NumPy, nibabel, pydicom, scikit-learn, SciPy
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## API
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+| Endpoint | Method | Description |
+| --- | --- | --- |
+| `/api/upload` | POST | Upload an MRI file; returns prediction, confidence scores, and image paths |
+| `/api/results/<file_id>` | GET | Fetch stored results for an upload |
+| `/api/image/<filename>` | GET | Serve original / Grad-CAM-highlighted images |
+| `/api/health` | GET | Backend health check |
 
-Follow these steps:
+## Run locally
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+Frontend:
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Backend:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```bash
+cd backend
+pip install -r requirements.txt
+python app.py
+```
 
-**Use GitHub Codespaces**
+The backend runs on `http://localhost:5000` by default.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Project structure
 
-## What technologies are used for this project?
+```text
+src/            React + TypeScript frontend (pages: home, upload, results, about)
+backend/        Flask API and TensorFlow model (app.py)
+public/         Static assets
+```
 
-This project is built with:
+## Disclaimer
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/8efed24b-29e3-49a0-b9d8-bcaa841024d0) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Cogni-Vizion is a research/learning prototype. It is **not a medical device** and its predictions must not be used for clinical diagnosis. Always consult qualified medical professionals for diagnosis and treatment decisions.
